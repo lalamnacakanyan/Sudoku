@@ -2,7 +2,7 @@ using ClassicSudoku.Core.Enums;
 using ClassicSudoku.Core.Models;
 using ClassicSudoku.Core.Constants;
 using ClassicSudoku.Services.Interfaces;
-using ClassicSudoku.Services.Validators;
+using ClassicSudoku.Core.Logic;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace ClassicSudoku.Services.Local;

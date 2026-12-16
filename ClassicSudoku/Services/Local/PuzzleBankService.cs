@@ -2,7 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using ClassicSudoku.Core.Enums;
 using ClassicSudoku.Core.Models;
-using ClassicSudoku.Services.Validators;
+using ClassicSudoku.Core.Logic;
 
 namespace ClassicSudoku.Services.Local;
 

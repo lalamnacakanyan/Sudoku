@@ -1,4 +1,4 @@
-namespace ClassicSudoku.Services.Validators;
+namespace ClassicSudoku.Core.Logic;
 
 public class SudokuValidator
 {
@@ -159,38 +159,10 @@ public class SudokuValidator
     }
 
     public bool HasUniqueSolution(int[,] puzzle)
-    {
-        var clone = (int[,])puzzle.Clone();
-        var solutionCount = 0;
-        CountSolutions(clone, ref solutionCount);
-        return solutionCount == 1;
-    }
+        => SudokuSolver.CountSolutions(SudokuSolver.ToFlat(puzzle), 2) == 1;
 
-    private void CountSolutions(int[,] board, ref int solutionCount)
-    {
-        if (solutionCount > 1)
-        {
-            return;
-        }
-
-        if (!TryFindEmpty(board, out var row, out var col))
-        {
-            solutionCount++;
-            return;
-        }
-
-        for (var value = 1; value <= 9; value++)
-        {
-            if (!IsValidPlacement(board, row, col, value))
-            {
-                continue;
-            }
-
-            board[row, col] = value;
-            CountSolutions(board, ref solutionCount);
-            board[row, col] = 0;
-        }
-    }
+    public int CountSolutions(int[,] puzzle, int limit = 2)
+        => SudokuSolver.CountSolutions(SudokuSolver.ToFlat(puzzle), limit);
 
     private static bool TryFindEmpty(int[,] board, out int row, out int col)
     {

@@ -1,6 +1,6 @@
 using ClassicSudoku.Services.Interfaces;
 using ClassicSudoku.Services.Local;
-using ClassicSudoku.Services.Validators;
+using ClassicSudoku.Core.Logic;
 using ClassicSudoku.ViewModels;
 using ClassicSudoku.Views;
 using CommunityToolkit.Maui;
