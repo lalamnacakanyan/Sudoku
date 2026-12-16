@@ -89,15 +89,21 @@ public class GeneratorTests
         var path = Path.Combine(AppContext.BaseDirectory, "Data", "puzzles_bank.json");
         using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(path));
         var count = 0;
+        var perLevel = new Dictionary<Difficulty, int>();
         foreach (var e in doc.RootElement.GetProperty("puzzles").EnumerateArray())
         {
+            var level = Enum.Parse<Difficulty>(e.GetProperty("Difficulty").GetString()!);
+            perLevel[level] = perLevel.GetValueOrDefault(level) + 1;
             var puzzle = e.GetProperty("Puzzle").GetString()!;
+            var (min, max) = GameConstants.GivenCellRangeByDifficulty[level];
+            Assert.InRange(puzzle.Count(c => c != '0'), min, max);
             var solution = e.GetProperty("Solution").GetString()!;
             Assert.Equal(1, SudokuSolver.CountSolutions(SudokuSolver.ToFlat(puzzle), 2));
             Assert.Equal(SudokuSolver.ToFlat(solution), SudokuSolver.Solve(SudokuSolver.ToFlat(puzzle)));
             count++;
         }
         Assert.True(count > 0);
+        foreach (var d in Enum.GetValues<Difficulty>()) Assert.True(perLevel.GetValueOrDefault(d) >= 100, $"bank has too few {d} puzzles");
     }
 
     internal static int[,] To2D(int[] flat)
