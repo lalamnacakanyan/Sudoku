@@ -222,7 +222,7 @@ public class HintFlowTests
         public bool CanRequestAds => true;
         public bool IsRewardedReady => true;
         public void PreloadRewarded() { }
-        public Task<RewardedAdResult> ShowRewardedAsync(TimeSpan t, CancellationToken c = default) { Shown++; return _result; }
+        public Task<RewardedAdResult> ShowRewardedAsync(TimeSpan t, Action<Guid>? cb = null, CancellationToken c = default) { Shown++; return _result; }
         public bool IsInterstitialReady => true;
         public void PreloadInterstitial() { }
         public Task<bool> ShowInterstitialAsync() => Task.FromResult(true);
@@ -333,5 +333,51 @@ public class AdFrequencyPolicyTests
     {
         Assert.False(new NoAdsEntitlement().AdsRemoved);
         Assert.False(new DisabledRemoveAdsPurchase().IsAvailable);
+    }
+}
+
+public class HintKillDuringAdTests
+{
+    private sealed class DyingAds : IAdService
+    {
+        public Task InitializeAsync(CancellationToken c = default) => Task.CompletedTask;
+        public bool CanRequestAds => true;
+        public bool IsRewardedReady => true;
+        public void PreloadRewarded() { }
+        public Task<RewardedAdResult> ShowRewardedAsync(TimeSpan t, Action<Guid>? cb = null, CancellationToken c = default)
+        {
+            cb?.Invoke(Guid.NewGuid());                 // reward callback fires ...
+            throw new OperationCanceledException();     // ... and the process dies before the ad is closed
+        }
+        public bool IsInterstitialReady => true;
+        public void PreloadInterstitial() { }
+        public Task<bool> ShowInterstitialAsync() => Task.FromResult(true);
+        public bool IsPrivacyOptionsRequired => false;
+        public Task ShowPrivacyOptionsAsync() => Task.CompletedTask;
+    }
+
+    [Fact]
+    public async Task Reward_callback_is_persisted_even_if_the_app_dies_before_the_ad_closes()
+    {
+        var store = new InMemoryHintLedgerStorage();
+        var coord = new HintCoordinator(new DyingAds(), new HintLedger(store));
+        await Assert.ThrowsAsync<OperationCanceledException>(() => coord.RequestHintAsync(NewEngine()));
+
+        // "restart": new ledger from the same storage, restored game
+        var ledger = new HintLedger(store);
+        Assert.True(ledger.HasPending);
+        var restored = GameEngine.Restore(NewEngine().CreateSnapshot());
+        Assert.Equal(1, new HintCoordinator(new FakeAdService(), ledger).RecoverPending(restored));
+        Assert.Equal(1, restored.Session.HintsUsed);
+    }
+
+    [Fact]
+    public async Task Repeated_sdk_callbacks_for_one_show_give_one_hint()
+    {
+        var ads = new FakeAdService { ExtraRewardCallbacks = 3 };
+        var coord = new HintCoordinator(ads, new HintLedger(new InMemoryHintLedgerStorage()));
+        var e = NewEngine();
+        Assert.Equal(HintRequestStatus.Granted, await coord.RequestHintAsync(e));
+        Assert.Equal(1, e.Session.HintsUsed);
     }
 }

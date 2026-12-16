@@ -204,7 +204,7 @@ public sealed class GameEngine
     public bool HintLimitReached => Session.HintsUsed >= GameConstants.MaxHintsPerGame;
 
     public bool CanReceiveHint =>
-        Session.Status == GameStatus.InProgress && !HintLimitReached && FindHintTarget() is not null;
+        Session.Status is GameStatus.InProgress or GameStatus.Paused && !HintLimitReached && FindHintTarget() is not null;
 
     /// <summary>
     /// Reveals one correct cell (the selected cell if it is unsolved, otherwise a random unsolved one).
@@ -213,7 +213,7 @@ public sealed class GameEngine
     /// </summary>
     public (int Row, int Col)? ApplyHint(Guid? rewardId = null)
     {
-        if (Session.Status != GameStatus.InProgress || HintLimitReached) return null;
+        if (Session.Status is not (GameStatus.InProgress or GameStatus.Paused) || HintLimitReached) return null;
         if (rewardId is { } id && Session.AppliedHintRewards.Contains(id)) return null;
 
         var cell = FindHintTarget();

@@ -30,11 +30,14 @@ public sealed class FakeAdService : IAdService
     public void PreloadInterstitial() { }
     public Task ShowPrivacyOptionsAsync() => Task.CompletedTask;
 
-    public Task<RewardedAdResult> ShowRewardedAsync(TimeSpan loadTimeout, CancellationToken ct = default)
+    public Task<RewardedAdResult> ShowRewardedAsync(TimeSpan loadTimeout, Action<Guid>? onRewardEarned = null, CancellationToken ct = default)
     {
         RewardedShown++;
         var status = Script.Count > 0 ? Script.Dequeue() : RewardedAdStatus.Earned;
-        return Task.FromResult(new RewardedAdResult(status, FixedShowId ?? Guid.NewGuid()));
+        var id = FixedShowId ?? Guid.NewGuid();
+        if (status == RewardedAdStatus.Earned)
+            for (var i = 0; i <= ExtraRewardCallbacks; i++) onRewardEarned?.Invoke(id); // SDK may repeat the callback
+        return Task.FromResult(new RewardedAdResult(status, id));
     }
 
     public Task<bool> ShowInterstitialAsync() { InterstitialShown++; return Task.FromResult(true); }

@@ -35,8 +35,12 @@ public interface IAdService
     /// <summary>
     /// Shows a rewarded ad (loading one first if needed, waiting at most <paramref name="loadTimeout"/>).
     /// Must be called only after the player explicitly opted in. Resolves exactly once per call.
+    /// <paramref name="onRewardEarned"/> is invoked synchronously from the SDK reward callback (possibly more than
+    /// once if the SDK repeats it; callers must be idempotent), BEFORE the ad is closed, so the reward can be
+    /// persisted immediately.
     /// </summary>
-    Task<RewardedAdResult> ShowRewardedAsync(TimeSpan loadTimeout, CancellationToken cancellationToken = default);
+    Task<RewardedAdResult> ShowRewardedAsync(TimeSpan loadTimeout, Action<Guid>? onRewardEarned = null,
+        CancellationToken cancellationToken = default);
 
     bool IsInterstitialReady { get; }
     void PreloadInterstitial();

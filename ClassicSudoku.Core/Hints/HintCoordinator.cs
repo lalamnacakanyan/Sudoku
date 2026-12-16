@@ -50,7 +50,16 @@ public sealed class HintCoordinator
 
             if (!engine.CanReceiveHint) return HintRequestStatus.NotAllowed;
 
-            var result = await _ads.ShowRewardedAsync(loadTimeout ?? DefaultLoadTimeout, cancellationToken)
+            var grantedByCallback = new HashSet<Guid>();
+
+            var result = await _ads.ShowRewardedAsync(
+                    loadTimeout ?? DefaultLoadTimeout,
+                    showId =>
+                    {
+                        // SDK reward callback: persist the earned hint immediately (survives a kill during the ad).
+                        if (_ledger.TryGrant(showId)) grantedByCallback.Add(showId);
+                    },
+                    cancellationToken)
                 .ConfigureAwait(false);
 
             switch (result.Status)
@@ -58,7 +67,8 @@ public sealed class HintCoordinator
                 case RewardedAdStatus.Earned:
                     _frequency?.RecordRewardedShown();
                     // Persist the earned reward first; only then touch the board.
-                    if (!_ledger.TryGrant(result.ShowId)) return HintRequestStatus.NotAllowed; // duplicate callback
+                    if (!grantedByCallback.Contains(result.ShowId) && !_ledger.TryGrant(result.ShowId))
+                        return HintRequestStatus.NotAllowed; // duplicate reward id
                     return Apply(engine, result.ShowId) ? HintRequestStatus.Granted : HintRequestStatus.NotAllowed;
                 case RewardedAdStatus.ClosedEarly:
                     _frequency?.RecordRewardedShown();
