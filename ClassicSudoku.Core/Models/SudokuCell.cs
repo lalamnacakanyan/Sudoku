@@ -17,6 +17,9 @@ public partial class SudokuCell : ObservableObject
     [ObservableProperty] private bool isErrorPulse;
     [ObservableProperty] private HashSet<int> notes = new();
 
+    /// <summary>True when the value was revealed by a hint (earns no score).</summary>
+    public bool IsHintFilled { get; set; }
+
     public bool IsEmpty => Value == 0;
     public bool HasNotes => Notes.Count > 0;
 
