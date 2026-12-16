@@ -7,22 +7,86 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace ClassicSudoku.ViewModels;
 
-public partial class HomeViewModel : Base.BaseViewModel
+public class HomeViewModel : Base.BaseViewModel
 {
+
+    // Commands (explicit, no source generators)
+    private AsyncRelayCommand? _openPrivacyCommand;
+    private AsyncRelayCommand? _openTermsCommand;
+    private AsyncRelayCommand? _openAdChoicesCommand;
+    private AsyncRelayCommand? _newGameCommand;
+    private AsyncRelayCommand? _continueGameCommand;
+    private AsyncRelayCommand? _dailyChallengeCommand;
+    private AsyncRelayCommand? _howToPlayCommand;
+    private AsyncRelayCommand? _settingsCommand;
+    public IAsyncRelayCommand OpenPrivacyCommand => _openPrivacyCommand ??= new AsyncRelayCommand(OpenPrivacy);
+    public IAsyncRelayCommand OpenTermsCommand => _openTermsCommand ??= new AsyncRelayCommand(OpenTerms);
+    public IAsyncRelayCommand OpenAdChoicesCommand => _openAdChoicesCommand ??= new AsyncRelayCommand(OpenAdChoices);
+    public IAsyncRelayCommand NewGameCommand => _newGameCommand ??= new AsyncRelayCommand(NewGame);
+    public IAsyncRelayCommand ContinueGameCommand => _continueGameCommand ??= new AsyncRelayCommand(ContinueGame);
+    public IAsyncRelayCommand DailyChallengeCommand => _dailyChallengeCommand ??= new AsyncRelayCommand(DailyChallenge);
+    public IAsyncRelayCommand HowToPlayCommand => _howToPlayCommand ??= new AsyncRelayCommand(HowToPlay);
+    public IAsyncRelayCommand SettingsCommand => _settingsCommand ??= new AsyncRelayCommand(Settings);
+
     private readonly IGameService _gameService;
     private readonly IStatsService _statsService;
     private readonly IAdService _ads;
 
-    [ObservableProperty] private int totalScore;
-    [ObservableProperty] private int totalGamesWon;
-    [ObservableProperty] private int bestStreak;
-    [ObservableProperty] private string bestTimeText = "--:--";
-    [ObservableProperty] private string dailyDateText = DateTime.Today.ToString("MMM d");
+    private int _totalScore;
+    public int TotalScore
+    {
+        get => _totalScore;
+        set => SetProperty(ref _totalScore, value);
+    }
+    private int _totalGamesWon;
+    public int TotalGamesWon
+    {
+        get => _totalGamesWon;
+        set => SetProperty(ref _totalGamesWon, value);
+    }
+    private int _bestStreak;
+    public int BestStreak
+    {
+        get => _bestStreak;
+        set => SetProperty(ref _bestStreak, value);
+    }
+    private string _bestTimeText = "--:--";
+    public string BestTimeText
+    {
+        get => _bestTimeText;
+        set => SetProperty(ref _bestTimeText, value);
+    }
+    private string _dailyDateText = DateTime.Today.ToString("MMM d");
+    public string DailyDateText
+    {
+        get => _dailyDateText;
+        set => SetProperty(ref _dailyDateText, value);
+    }
 
-    [ObservableProperty] private bool hasSavedGame;
-    [ObservableProperty] private string savedGameInfo = string.Empty;
-    [ObservableProperty] private bool isNavigating;
-    [ObservableProperty] private bool showAdChoices;
+    private bool _hasSavedGame;
+    public bool HasSavedGame
+    {
+        get => _hasSavedGame;
+        set => SetProperty(ref _hasSavedGame, value);
+    }
+    private string _savedGameInfo = string.Empty;
+    public string SavedGameInfo
+    {
+        get => _savedGameInfo;
+        set => SetProperty(ref _savedGameInfo, value);
+    }
+    private bool _isNavigating;
+    public bool IsNavigating
+    {
+        get => _isNavigating;
+        set => SetProperty(ref _isNavigating, value);
+    }
+    private bool _showAdChoices;
+    public bool ShowAdChoices
+    {
+        get => _showAdChoices;
+        set => SetProperty(ref _showAdChoices, value);
+    }
 
     public HomeViewModel(IGameService gameService, IStatsService statsService, IAdService ads)
     {
@@ -79,20 +143,15 @@ public partial class HomeViewModel : Base.BaseViewModel
         }
     }
 
-    [RelayCommand]
     private Task OpenPrivacy() => AppLinks.OpenAsync(AppLinks.PrivacyPolicy);
 
-    [RelayCommand]
     private Task OpenTerms() => AppLinks.OpenAsync(AppLinks.TermsOfUse);
 
     /// <summary>UMP "privacy options" entry point; only shown where consent regulations require it.</summary>
-    [RelayCommand]
     private Task OpenAdChoices() => _ads.ShowPrivacyOptionsAsync();
 
-    [RelayCommand]
     private Task NewGame() => Shell.Current.GoToAsync("difficulty", animate: false);
 
-    [RelayCommand]
     private async Task ContinueGame()
     {
         if (!HasSavedGame)
@@ -105,15 +164,12 @@ public partial class HomeViewModel : Base.BaseViewModel
         await Shell.Current.GoToAsync("game", animate: false);
     }
 
-    [RelayCommand]
     private Task DailyChallenge() => Shell.Current.GoToAsync("game", animate: false, parameters: new Dictionary<string, object>
     {
         ["difficulty"] = Difficulty.Beginner.ToString()
     });
 
-    [RelayCommand]
     private Task HowToPlay() => Shell.Current.GoToAsync("explore");
 
-    [RelayCommand]
     private Task Settings() => Shell.Current.GoToAsync("settings");
 }

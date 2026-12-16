@@ -5,49 +5,218 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace ClassicSudoku.ViewModels;
 
-public partial class StatsViewModel : Base.BaseViewModel
+public class StatsViewModel : Base.BaseViewModel
 {
+
+    // Commands (explicit, no source generators)
+    private AsyncRelayCommand<string?>? _selectDifficultyCommand;
+    private AsyncRelayCommand? _goBackCommand;
+    private AsyncRelayCommand? _shareCommand;
+    public IAsyncRelayCommand<string?> SelectDifficultyCommand => _selectDifficultyCommand ??= new AsyncRelayCommand<string?>(SelectDifficulty);
+    public IAsyncRelayCommand GoBackCommand => _goBackCommand ??= new AsyncRelayCommand(GoBack);
+    public IAsyncRelayCommand ShareCommand => _shareCommand ??= new AsyncRelayCommand(Share);
+
     private readonly IStatsService _statsService;
 
-    [ObservableProperty] private string selectedDifficulty = "beginner";
+    private string _selectedDifficulty = "beginner";
+    public string SelectedDifficulty
+    {
+        get => _selectedDifficulty;
+        set => SetProperty(ref _selectedDifficulty, value);
+    }
 
-    [ObservableProperty] private int gamesWon;
-    [ObservableProperty] private int perfectWins;
-    [ObservableProperty] private string winRateText = "Win rate 0%";
-    [ObservableProperty] private string bestTimeText = "--:--";
-    [ObservableProperty] private int bestScore;
-    [ObservableProperty] private int bestStreak;
-    [ObservableProperty] private int currentStreak;
+    private int _gamesWon;
+    public int GamesWon
+    {
+        get => _gamesWon;
+        set => SetProperty(ref _gamesWon, value);
+    }
+    private int _perfectWins;
+    public int PerfectWins
+    {
+        get => _perfectWins;
+        set => SetProperty(ref _perfectWins, value);
+    }
+    private string _winRateText = "Win rate 0%";
+    public string WinRateText
+    {
+        get => _winRateText;
+        set => SetProperty(ref _winRateText, value);
+    }
+    private string _bestTimeText = "--:--";
+    public string BestTimeText
+    {
+        get => _bestTimeText;
+        set => SetProperty(ref _bestTimeText, value);
+    }
+    private int _bestScore;
+    public int BestScore
+    {
+        get => _bestScore;
+        set => SetProperty(ref _bestScore, value);
+    }
+    private int _bestStreak;
+    public int BestStreak
+    {
+        get => _bestStreak;
+        set => SetProperty(ref _bestStreak, value);
+    }
+    private int _currentStreak;
+    public int CurrentStreak
+    {
+        get => _currentStreak;
+        set => SetProperty(ref _currentStreak, value);
+    }
 
-    [ObservableProperty] private string begTabBg = "#1A2D42";
-    [ObservableProperty] private string begTabBorder = "#3A6A9A";
-    [ObservableProperty] private string begTabColor = "#7EC4F8";
-    [ObservableProperty] private FontAttributes begFontAttr = FontAttributes.Bold;
+    private string _begTabBg = "#1A2D42";
+    public string BegTabBg
+    {
+        get => _begTabBg;
+        set => SetProperty(ref _begTabBg, value);
+    }
+    private string _begTabBorder = "#3A6A9A";
+    public string BegTabBorder
+    {
+        get => _begTabBorder;
+        set => SetProperty(ref _begTabBorder, value);
+    }
+    private string _begTabColor = "#7EC4F8";
+    public string BegTabColor
+    {
+        get => _begTabColor;
+        set => SetProperty(ref _begTabColor, value);
+    }
+    private FontAttributes _begFontAttr = FontAttributes.Bold;
+    public FontAttributes BegFontAttr
+    {
+        get => _begFontAttr;
+        set => SetProperty(ref _begFontAttr, value);
+    }
 
-    [ObservableProperty] private string easyTabBg = "#26263E";
-    [ObservableProperty] private string easyTabBorder = "#3A3A58";
-    [ObservableProperty] private string easyTabColor = "#8888AA";
-    [ObservableProperty] private FontAttributes easyFontAttr = FontAttributes.None;
+    private string _easyTabBg = "#26263E";
+    public string EasyTabBg
+    {
+        get => _easyTabBg;
+        set => SetProperty(ref _easyTabBg, value);
+    }
+    private string _easyTabBorder = "#3A3A58";
+    public string EasyTabBorder
+    {
+        get => _easyTabBorder;
+        set => SetProperty(ref _easyTabBorder, value);
+    }
+    private string _easyTabColor = "#8888AA";
+    public string EasyTabColor
+    {
+        get => _easyTabColor;
+        set => SetProperty(ref _easyTabColor, value);
+    }
+    private FontAttributes _easyFontAttr = FontAttributes.None;
+    public FontAttributes EasyFontAttr
+    {
+        get => _easyFontAttr;
+        set => SetProperty(ref _easyFontAttr, value);
+    }
 
-    [ObservableProperty] private string medTabBg = "#26263E";
-    [ObservableProperty] private string medTabBorder = "#3A3A58";
-    [ObservableProperty] private string medTabColor = "#8888AA";
-    [ObservableProperty] private FontAttributes medFontAttr = FontAttributes.None;
+    private string _medTabBg = "#26263E";
+    public string MedTabBg
+    {
+        get => _medTabBg;
+        set => SetProperty(ref _medTabBg, value);
+    }
+    private string _medTabBorder = "#3A3A58";
+    public string MedTabBorder
+    {
+        get => _medTabBorder;
+        set => SetProperty(ref _medTabBorder, value);
+    }
+    private string _medTabColor = "#8888AA";
+    public string MedTabColor
+    {
+        get => _medTabColor;
+        set => SetProperty(ref _medTabColor, value);
+    }
+    private FontAttributes _medFontAttr = FontAttributes.None;
+    public FontAttributes MedFontAttr
+    {
+        get => _medFontAttr;
+        set => SetProperty(ref _medFontAttr, value);
+    }
 
-    [ObservableProperty] private string hardTabBg = "#26263E";
-    [ObservableProperty] private string hardTabBorder = "#3A3A58";
-    [ObservableProperty] private string hardTabColor = "#8888AA";
-    [ObservableProperty] private FontAttributes hardFontAttr = FontAttributes.None;
+    private string _hardTabBg = "#26263E";
+    public string HardTabBg
+    {
+        get => _hardTabBg;
+        set => SetProperty(ref _hardTabBg, value);
+    }
+    private string _hardTabBorder = "#3A3A58";
+    public string HardTabBorder
+    {
+        get => _hardTabBorder;
+        set => SetProperty(ref _hardTabBorder, value);
+    }
+    private string _hardTabColor = "#8888AA";
+    public string HardTabColor
+    {
+        get => _hardTabColor;
+        set => SetProperty(ref _hardTabColor, value);
+    }
+    private FontAttributes _hardFontAttr = FontAttributes.None;
+    public FontAttributes HardFontAttr
+    {
+        get => _hardFontAttr;
+        set => SetProperty(ref _hardFontAttr, value);
+    }
 
-    [ObservableProperty] private string expTabBg = "#26263E";
-    [ObservableProperty] private string expTabBorder = "#3A3A58";
-    [ObservableProperty] private string expTabColor = "#8888AA";
-    [ObservableProperty] private FontAttributes expFontAttr = FontAttributes.None;
+    private string _expTabBg = "#26263E";
+    public string ExpTabBg
+    {
+        get => _expTabBg;
+        set => SetProperty(ref _expTabBg, value);
+    }
+    private string _expTabBorder = "#3A3A58";
+    public string ExpTabBorder
+    {
+        get => _expTabBorder;
+        set => SetProperty(ref _expTabBorder, value);
+    }
+    private string _expTabColor = "#8888AA";
+    public string ExpTabColor
+    {
+        get => _expTabColor;
+        set => SetProperty(ref _expTabColor, value);
+    }
+    private FontAttributes _expFontAttr = FontAttributes.None;
+    public FontAttributes ExpFontAttr
+    {
+        get => _expFontAttr;
+        set => SetProperty(ref _expFontAttr, value);
+    }
 
-    [ObservableProperty] private string extTabBg = "#26263E";
-    [ObservableProperty] private string extTabBorder = "#3A3A58";
-    [ObservableProperty] private string extTabColor = "#8888AA";
-    [ObservableProperty] private FontAttributes extFontAttr = FontAttributes.None;
+    private string _extTabBg = "#26263E";
+    public string ExtTabBg
+    {
+        get => _extTabBg;
+        set => SetProperty(ref _extTabBg, value);
+    }
+    private string _extTabBorder = "#3A3A58";
+    public string ExtTabBorder
+    {
+        get => _extTabBorder;
+        set => SetProperty(ref _extTabBorder, value);
+    }
+    private string _extTabColor = "#8888AA";
+    public string ExtTabColor
+    {
+        get => _extTabColor;
+        set => SetProperty(ref _extTabColor, value);
+    }
+    private FontAttributes _extFontAttr = FontAttributes.None;
+    public FontAttributes ExtFontAttr
+    {
+        get => _extFontAttr;
+        set => SetProperty(ref _extFontAttr, value);
+    }
 
     public StatsViewModel(IStatsService statsService)
     {
@@ -66,7 +235,6 @@ public partial class StatsViewModel : Base.BaseViewModel
         await LoadStatsAsync(SelectedDifficulty);
     }
 
-    [RelayCommand]
     private async Task SelectDifficulty(string? key)
     {
         if (string.IsNullOrWhiteSpace(key))
@@ -90,13 +258,11 @@ public partial class StatsViewModel : Base.BaseViewModel
         await LoadStatsAsync(normalized);
     }
 
-    [RelayCommand]
     private Task GoBack()
     {
         return Shell.Current.GoToAsync("//home");
     }
 
-    [RelayCommand]
     private async Task Share()
     {
         var text =

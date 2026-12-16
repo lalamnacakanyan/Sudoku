@@ -3,23 +3,119 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace ClassicSudoku.ViewModels;
 
-public partial class SettingsViewModel : Base.BaseViewModel
+public class SettingsViewModel : Base.BaseViewModel
 {
     private readonly IDataService _dataService;
     private bool _isLoading;
 
-    [ObservableProperty] private bool timerVisible = true;
-    [ObservableProperty] private bool mistakeLimit = true;
-    [ObservableProperty] private bool numberFirst;
-    [ObservableProperty] private bool highlightPeer = true;
-    [ObservableProperty] private bool animatedScoring = true;
-    [ObservableProperty] private bool completionAnimation = true;
-    [ObservableProperty] private bool lightningMode;
-    [ObservableProperty] private bool remainingNumbers = true;
-    [ObservableProperty] private bool smartHint = true;
-    [ObservableProperty] private string darkMode = "Light";
-    [ObservableProperty] private bool audioEffect = true;
-    [ObservableProperty] private bool vibration = true;
+    private bool _timerVisible = true;
+    public bool TimerVisible
+    {
+        get => _timerVisible;
+        set
+        {
+            if (SetProperty(ref _timerVisible, value)) SaveBool("timer_visible", value);
+        }
+    }
+    private bool _mistakeLimit = true;
+    public bool MistakeLimit
+    {
+        get => _mistakeLimit;
+        set
+        {
+            if (SetProperty(ref _mistakeLimit, value)) SaveBool("mistake_limit", value);
+        }
+    }
+    private bool _numberFirst;
+    public bool NumberFirst
+    {
+        get => _numberFirst;
+        set
+        {
+            if (SetProperty(ref _numberFirst, value)) SaveBool("number_first", value);
+        }
+    }
+    private bool _highlightPeer = true;
+    public bool HighlightPeer
+    {
+        get => _highlightPeer;
+        set
+        {
+            if (SetProperty(ref _highlightPeer, value)) SaveBool("highlight_peer", value);
+        }
+    }
+    private bool _animatedScoring = true;
+    public bool AnimatedScoring
+    {
+        get => _animatedScoring;
+        set
+        {
+            if (SetProperty(ref _animatedScoring, value)) SaveBool("animated_scoring", value);
+        }
+    }
+    private bool _completionAnimation = true;
+    public bool CompletionAnimation
+    {
+        get => _completionAnimation;
+        set
+        {
+            if (SetProperty(ref _completionAnimation, value)) SaveBool("completion_animation", value);
+        }
+    }
+    private bool _lightningMode;
+    public bool LightningMode
+    {
+        get => _lightningMode;
+        set
+        {
+            if (SetProperty(ref _lightningMode, value)) SaveBool("lightning_mode", value);
+        }
+    }
+    private bool _remainingNumbers = true;
+    public bool RemainingNumbers
+    {
+        get => _remainingNumbers;
+        set
+        {
+            if (SetProperty(ref _remainingNumbers, value)) SaveBool("remaining_numbers", value);
+        }
+    }
+    private bool _smartHint = true;
+    public bool SmartHint
+    {
+        get => _smartHint;
+        set
+        {
+            if (SetProperty(ref _smartHint, value)) SaveBool("smart_hint", value);
+        }
+    }
+    private string _darkMode = "Light";
+    public string DarkMode
+    {
+        get => _darkMode;
+        set
+        {
+            if (SetProperty(ref _darkMode, value)) SaveDarkMode(value);
+        }
+    }
+    private bool _audioEffect = true;
+    public bool AudioEffect
+    {
+        get => _audioEffect;
+        set
+        {
+            if (SetProperty(ref _audioEffect, value)) SaveBool("audio_effect", value);
+        }
+    }
+    private bool _vibration = true;
+    public bool Vibration
+    {
+        get => _vibration;
+        set
+        {
+            if (SetProperty(ref _vibration, value)) SaveBool("vibration", value);
+        }
+    }
 
     public SettingsViewModel(IDataService dataService)
     {
@@ -72,19 +168,8 @@ public partial class SettingsViewModel : Base.BaseViewModel
         _ = _dataService.SaveSettingAsync(key, value.ToString());
     }
 
-    partial void OnTimerVisibleChanged(bool value) => SaveBool("timer_visible", value);
-    partial void OnMistakeLimitChanged(bool value) => SaveBool("mistake_limit", value);
-    partial void OnNumberFirstChanged(bool value) => SaveBool("number_first", value);
-    partial void OnHighlightPeerChanged(bool value) => SaveBool("highlight_peer", value);
-    partial void OnAnimatedScoringChanged(bool value) => SaveBool("animated_scoring", value);
-    partial void OnCompletionAnimationChanged(bool value) => SaveBool("completion_animation", value);
-    partial void OnLightningModeChanged(bool value) => SaveBool("lightning_mode", value);
-    partial void OnRemainingNumbersChanged(bool value) => SaveBool("remaining_numbers", value);
-    partial void OnSmartHintChanged(bool value) => SaveBool("smart_hint", value);
-    partial void OnAudioEffectChanged(bool value) => SaveBool("audio_effect", value);
-    partial void OnVibrationChanged(bool value) => SaveBool("vibration", value);
 
-    partial void OnDarkModeChanged(string value)
+    private void SaveDarkMode(string value)
     {
         if (_isLoading)
         {
