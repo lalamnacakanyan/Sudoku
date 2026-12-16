@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell x:Class="ClassicSudoku.AppShell"
+       xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:views="clr-namespace:ClassicSudoku.Views"
+       BackgroundColor="{DynamicResource ShellChromeBg}"
+       Shell.TabBarBackgroundColor="{DynamicResource ShellChromeBg}"
+       Shell.TabBarForegroundColor="{DynamicResource ShellAccent}"
+       Shell.TabBarTitleColor="{DynamicResource ShellAccent}"
+       Shell.TabBarUnselectedColor="{DynamicResource ShellUnselected}"
+       Title="Classic Sudoku" 
+       Padding="0,0,0,12">
+
+    <TabBar >
+        <ShellContent Title="Home"
+                      Route="home"
+                      ContentTemplate="{DataTemplate views:HomePage}" />
+        <ShellContent Title="Personal"
+                      Route="stats"
+                      ContentTemplate="{DataTemplate views:StatsPage}" />
+    </TabBar>
+</Shell>

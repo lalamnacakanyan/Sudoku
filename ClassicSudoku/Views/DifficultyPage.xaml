@@ -1,0 +1,255 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="ClassicSudoku.Views.DifficultyPage"
+    x:Name="DifficultyRoot"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:conv="clr-namespace:ClassicSudoku.Converters"
+    xmlns:m="clr-namespace:ClassicSudoku.Models"
+    xmlns:vm="clr-namespace:ClassicSudoku.ViewModels"
+    x:DataType="vm:DifficultyViewModel"
+    BackgroundColor="{DynamicResource PageBg}"
+    Shell.NavBarIsVisible="False">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <conv:HexToColorConverter x:Key="HexToColorConverter" />
+            <conv:IntToStarColorConverter x:Key="StarColorConverter" />
+
+            <Style x:Key="LevelCard" TargetType="Border">
+                <Setter Property="StrokeShape" Value="RoundRectangle 16" />
+                <Setter Property="Stroke" Value="{DynamicResource SurfaceRaisedBorder}" />
+                <Setter Property="StrokeThickness" Value="1" />
+                <Setter Property="Margin" Value="0,0,0,10" />
+                <Setter Property="Padding" Value="0" />
+            </Style>
+
+            <Style x:Key="BadgeLabel" TargetType="Label">
+                <Setter Property="FontSize" Value="11" />
+                <Setter Property="FontAttributes" Value="Bold" />
+                <Setter Property="Padding" Value="6,3" />
+                <Setter Property="HorizontalTextAlignment" Value="Center" />
+            </Style>
+
+            <Style x:Key="SectionLabel" TargetType="Label">
+                <Setter Property="FontSize" Value="11" />
+                <Setter Property="TextColor" Value="{DynamicResource SecondaryText}" />
+                <Setter Property="CharacterSpacing" Value="1.5" />
+                <Setter Property="Margin" Value="4,16,0,10" />
+            </Style>
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <ScrollView>
+        <VerticalStackLayout Spacing="0">
+            <Grid ColumnDefinitions="48,*,Auto" Padding="20,52,20,12">
+                <Border
+                    Grid.Column="0"
+                    WidthRequest="36"
+                    HeightRequest="36"
+                    BackgroundColor="{DynamicResource PageHeaderBg}"
+                    Stroke="{DynamicResource SurfaceRaisedBorder}"
+                    StrokeShape="RoundRectangle 18"
+                    VerticalOptions="Center">
+                    <Label
+                        HorizontalTextAlignment="Center"
+                        VerticalTextAlignment="Center"
+                        FontSize="18"
+                        TextColor="{DynamicResource PrimaryText}"
+                        Text="&#x2039;">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding GoBackCommand}" />
+                        </Label.GestureRecognizers>
+                    </Label>
+                </Border>
+
+                <VerticalStackLayout
+                    Grid.Column="1"
+                    Spacing="2"
+                    Margin="12,0,0,0"
+                    VerticalOptions="Center">
+                    <Label
+                        Text="NEW GAME"
+                        FontSize="11"
+                        TextColor="{DynamicResource SecondaryText}"
+                        CharacterSpacing="1.5" />
+                    <Label
+                        Text="Choose level"
+                        FontSize="22"
+                        FontAttributes="Bold"
+                        TextColor="{DynamicResource PrimaryText}" />
+                </VerticalStackLayout>
+
+                <Border Grid.Column="2"
+                        WidthRequest="34"
+                        HeightRequest="34"
+                        HorizontalOptions="End"
+                        VerticalOptions="Center"
+                        StrokeShape="RoundRectangle 17"
+                        BackgroundColor="{DynamicResource ToggleBg}"
+                        Stroke="{DynamicResource ToggleBorder}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding ThemeToggleCommand}" />
+                    </Border.GestureRecognizers>
+                    <Label Text="{Binding ThemeIcon}"
+                           FontSize="15"
+                           HorizontalTextAlignment="Center"
+                           VerticalTextAlignment="Center"
+                           TextColor="{DynamicResource ToggleFg}" />
+                </Border>
+            </Grid>
+
+            <VerticalStackLayout Padding="20,0">
+                <Label Text="AVAILABLE" Style="{StaticResource SectionLabel}" />
+
+                <CollectionView ItemsSource="{Binding AvailableLevels}" SelectionMode="None">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="m:DifficultyLevelModel">
+                            <Border
+                                Style="{StaticResource LevelCard}"
+                                BackgroundColor="{Binding BgColor, Converter={StaticResource HexToColorConverter}}">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer
+                                        Command="{Binding BindingContext.SelectLevelCommand, Source={x:Reference DifficultyRoot}}"
+                                        CommandParameter="{Binding .}" />
+                                </Border.GestureRecognizers>
+
+                                <VerticalStackLayout Spacing="0">
+                                    <Grid
+                                        ColumnDefinitions="54,*,Auto"
+                                        Padding="18,16,18,12"
+                                        ColumnSpacing="14">
+                                        <Border
+                                            Grid.Column="0"
+                                            WidthRequest="42"
+                                            HeightRequest="42"
+                                            StrokeShape="RoundRectangle 12"
+                                            Stroke="Transparent"
+                                            BackgroundColor="{Binding IconBgColor, Converter={StaticResource HexToColorConverter}}"
+                                            VerticalOptions="Center">
+                                            <Image
+                                                Source="{Binding IconSource}"
+                                                WidthRequest="22"
+                                                HeightRequest="22"
+                                                HorizontalOptions="Center"
+                                                VerticalOptions="Center" />
+                                        </Border>
+
+                                        <VerticalStackLayout
+                                            Grid.Column="1"
+                                            Spacing="3"
+                                            VerticalOptions="Center">
+                                            <Label
+                                                Text="{Binding Name}"
+                                                FontSize="16"
+                                                FontAttributes="Bold"
+                                                TextColor="{DynamicResource PrimaryText}" />
+                                            <Label
+                                                Text="{Binding Description}"
+                                                FontSize="12"
+                                                TextColor="{DynamicResource SecondaryText}" />
+                                        </VerticalStackLayout>
+
+                                        <VerticalStackLayout
+                                            Grid.Column="2"
+                                            Spacing="6"
+                                            VerticalOptions="Center"
+                                            HorizontalOptions="End">
+                                            <HorizontalStackLayout Spacing="3" HorizontalOptions="End">
+                                                <BoxView WidthRequest="8" HeightRequest="8" CornerRadius="4" Color="{Binding Stars, Converter={StaticResource StarColorConverter}, ConverterParameter=0}" />
+                                                <BoxView WidthRequest="8" HeightRequest="8" CornerRadius="4" Color="{Binding Stars, Converter={StaticResource StarColorConverter}, ConverterParameter=1}" />
+                                                <BoxView WidthRequest="8" HeightRequest="8" CornerRadius="4" Color="{Binding Stars, Converter={StaticResource StarColorConverter}, ConverterParameter=2}" />
+                                                <BoxView WidthRequest="8" HeightRequest="8" CornerRadius="4" Color="{Binding Stars, Converter={StaticResource StarColorConverter}, ConverterParameter=3}" />
+                                                <BoxView WidthRequest="8" HeightRequest="8" CornerRadius="4" Color="{Binding Stars, Converter={StaticResource StarColorConverter}, ConverterParameter=4}" />
+                                            </HorizontalStackLayout>
+
+                                            <Border
+                                                StrokeShape="RoundRectangle 20"
+                                                Stroke="Transparent"
+                                                Padding="6,3"
+                                                IsVisible="{Binding HasBadge}"
+                                                HorizontalOptions="End"
+                                                BackgroundColor="{Binding BadgeBgColor, Converter={StaticResource HexToColorConverter}}">
+                                                <Label
+                                                    Text="{Binding Badge}"
+                                                    Style="{StaticResource BadgeLabel}"
+                                                    TextColor="{Binding AccentColor, Converter={StaticResource HexToColorConverter}}" />
+                                            </Border>
+                                        </VerticalStackLayout>
+                                    </Grid>
+
+                                    <Grid HeightRequest="3" Margin="18,0,18,12">
+                                        <BoxView
+                                            BackgroundColor="{DynamicResource SurfaceRaisedBorder}"
+                                            CornerRadius="2"
+                                            HorizontalOptions="Fill" />
+                                        <ProgressBar
+                                            Progress="{Binding Progress}"
+                                            HeightRequest="3"
+                                            VerticalOptions="Center"
+                                            ProgressColor="{Binding AccentColor, Converter={StaticResource HexToColorConverter}}" />
+                                    </Grid>
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+
+                <Label Text="LOCKED" Style="{StaticResource SectionLabel}" />
+
+                <CollectionView ItemsSource="{Binding LockedLevels}" SelectionMode="None">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="m:DifficultyLevelModel">
+                            <Border Style="{StaticResource LevelCard}" BackgroundColor="{DynamicResource SurfaceRaisedBg}" Opacity="0.45">
+                                <Grid
+                                    ColumnDefinitions="54,*,Auto"
+                                    Padding="18,16,18,16"
+                                    ColumnSpacing="14">
+                                    <Border
+                                        Grid.Column="0"
+                                        WidthRequest="42"
+                                        HeightRequest="42"
+                                        BackgroundColor="{DynamicResource PageHeaderBg}"
+                                        StrokeShape="RoundRectangle 12"
+                                        Stroke="{DynamicResource SurfaceRaisedBorder}"
+                                        VerticalOptions="Center">
+                                        <Image
+                                            Source="ic_lock.png"
+                                            WidthRequest="20"
+                                            HeightRequest="20"
+                                            HorizontalOptions="Center"
+                                            VerticalOptions="Center" />
+                                    </Border>
+
+                                    <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
+                                        <Label
+                                            Text="{Binding Name}"
+                                            FontSize="16"
+                                            FontAttributes="Bold"
+                                            TextColor="{DynamicResource TertiaryText}" />
+                                        <Label
+                                            Text="{Binding Description}"
+                                            FontSize="12"
+                                            TextColor="{DynamicResource SecondaryText}" />
+                                    </VerticalStackLayout>
+
+                                    <Image
+                                        Grid.Column="2"
+                                        Source="ic_lock_small.png"
+                                        WidthRequest="16"
+                                        HeightRequest="16"
+                                        VerticalOptions="Center"
+                                        Opacity="0.4" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </VerticalStackLayout>
+
+            <BoxView HeightRequest="32" Color="Transparent" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
+
+

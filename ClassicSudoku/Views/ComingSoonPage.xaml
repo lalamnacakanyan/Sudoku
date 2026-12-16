@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="ClassicSudoku.Views.ComingSoonPage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ClassicSudoku.ViewModels.Base"
+             x:DataType="vm:BaseViewModel"
+             BackgroundColor="{DynamicResource PageBg}"
+             Title="Coming Soon">
+    <Grid Padding="24" RowDefinitions="Auto,*">
+        <Border Grid.Row="0"
+                WidthRequest="34"
+                HeightRequest="34"
+                HorizontalOptions="End"
+                VerticalOptions="Start"
+                StrokeShape="RoundRectangle 17"
+                BackgroundColor="{DynamicResource ToggleBg}"
+                Stroke="{DynamicResource ToggleBorder}">
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding ThemeToggleCommand}" />
+            </Border.GestureRecognizers>
+            <Label Text="{Binding ThemeIcon}"
+                   FontSize="15"
+                   HorizontalTextAlignment="Center"
+                   VerticalTextAlignment="Center"
+                   TextColor="{DynamicResource ToggleFg}" />
+        </Border>
+
+        <Border Grid.Row="1"
+                BackgroundColor="{DynamicResource DialogBg}"
+                Stroke="{DynamicResource SurfaceRaisedBorder}"
+                StrokeShape="RoundRectangle 16"
+                Padding="24"
+                VerticalOptions="Center">
+            <VerticalStackLayout Spacing="10">
+                <Label Text="Coming Soon" FontSize="28" FontAttributes="Bold" HorizontalTextAlignment="Center" TextColor="{DynamicResource PrimaryText}" />
+                <Label Text="This mode is not implemented yet." HorizontalTextAlignment="Center" TextColor="{DynamicResource SecondaryText}" />
+            </VerticalStackLayout>
+        </Border>
+    </Grid>
+</ContentPage>
+

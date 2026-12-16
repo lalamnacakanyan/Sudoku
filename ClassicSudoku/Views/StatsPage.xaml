@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="ClassicSudoku.Views.StatsPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:conv="clr-namespace:ClassicSudoku.Converters"
+    xmlns:vm="clr-namespace:ClassicSudoku.ViewModels"
+    x:DataType="vm:StatsViewModel"
+    BackgroundColor="{DynamicResource PageBg}"
+    Shell.NavBarIsVisible="False">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <conv:HexToColorConverter x:Key="HexColor" />
+            <conv:IntToStreakColorConverter x:Key="StreakColor" />
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <ScrollView>
+        <VerticalStackLayout Spacing="0">
+            <Grid ColumnDefinitions="48,*,Auto" Padding="20,32,20,14">
+                <Border
+                    Grid.Column="0"
+                    WidthRequest="40"
+                    HeightRequest="40"
+                    BackgroundColor="{DynamicResource PageHeaderBg}"
+                    Stroke="{DynamicResource SurfaceRaisedBorder}"
+                    StrokeShape="RoundRectangle 16"
+                    VerticalOptions="Center">
+                    <Label
+                        HorizontalTextAlignment="Center"
+                        VerticalTextAlignment="Center"
+                        FontSize="20"
+                        TextColor="{DynamicResource PrimaryText}"
+                        Text="&#x2039;">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding GoBackCommand}" />
+                        </Label.GestureRecognizers>
+                    </Label>
+                </Border>
+
+                <VerticalStackLayout Grid.Column="1" Spacing="2" Margin="12,0,0,0" VerticalOptions="Center">
+                    <Label Text="OVERVIEW" FontSize="11" TextColor="{DynamicResource SecondaryText}" CharacterSpacing="1.5" />
+                    <Label Text="My Stats" FontSize="22" FontAttributes="Bold" TextColor="{DynamicResource PrimaryText}" />
+                </VerticalStackLayout>
+
+                <Border Grid.Column="2"
+                        WidthRequest="34"
+                        HeightRequest="34"
+                        HorizontalOptions="End"
+                        VerticalOptions="Center"
+                        StrokeShape="RoundRectangle 17"
+                        BackgroundColor="{DynamicResource ToggleBg}"
+                        Stroke="{DynamicResource ToggleBorder}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding ThemeToggleCommand}" />
+                    </Border.GestureRecognizers>
+                    <Label Text="{Binding ThemeIcon}"
+                           FontSize="15"
+                           HorizontalTextAlignment="Center"
+                           VerticalTextAlignment="Center"
+                           TextColor="{DynamicResource ToggleFg}" />
+                </Border>
+            </Grid>
+
+            <ScrollView x:Name="DifficultyTabsScroll" Orientation="Horizontal" HorizontalScrollBarVisibility="Never" Margin="0,0,0,20">
+                <HorizontalStackLayout Spacing="6" Padding="20,0">
+                    <Border x:Name="BeginnerTab" StrokeShape="RoundRectangle 10" Padding="13,7"
+                            BackgroundColor="{Binding BegTabBg, Converter={StaticResource HexColor}}"
+                            Stroke="{Binding BegTabBorder, Converter={StaticResource HexColor}}" StrokeThickness="1.5">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding SelectDifficultyCommand}" CommandParameter="beginner" />
+                        </Border.GestureRecognizers>
+                        <Label Text="Beginner" FontSize="12" FontAttributes="{Binding BegFontAttr}"
+                               TextColor="{Binding BegTabColor, Converter={StaticResource HexColor}}" />
+                    </Border>
+
+                    <Border x:Name="EasyTab" StrokeShape="RoundRectangle 10" Padding="13,7"
+                            BackgroundColor="{Binding EasyTabBg, Converter={StaticResource HexColor}}"
+                            Stroke="{Binding EasyTabBorder, Converter={StaticResource HexColor}}" StrokeThickness="1.5">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding SelectDifficultyCommand}" CommandParameter="easy" />
+                        </Border.GestureRecognizers>
+                        <Label Text="Easy&#xA0;" FontSize="12" FontAttributes="{Binding EasyFontAttr}"
+                               TextColor="{Binding EasyTabColor, Converter={StaticResource HexColor}}" />
+                    </Border>
+
+                    <Border x:Name="MediumTab" StrokeShape="RoundRectangle 10" Padding="13,7"
+                            BackgroundColor="{Binding MedTabBg, Converter={StaticResource HexColor}}"
+                            Stroke="{Binding MedTabBorder, Converter={StaticResource HexColor}}" StrokeThickness="1.5">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding SelectDifficultyCommand}" CommandParameter="medium" />
+                        </Border.GestureRecognizers>
+                        <Label Text="Medium" FontSize="12" FontAttributes="{Binding MedFontAttr}"
+                               TextColor="{Binding MedTabColor, Converter={StaticResource HexColor}}" />
+                    </Border>
+
+                    <Border x:Name="HardTab" StrokeShape="RoundRectangle 10" Padding="13,7"
+                            BackgroundColor="{Binding HardTabBg, Converter={StaticResource HexColor}}"
+                            Stroke="{Binding HardTabBorder, Converter={StaticResource HexColor}}" StrokeThickness="1.5">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding SelectDifficultyCommand}" CommandParameter="hard" />
+                        </Border.GestureRecognizers>
+                        <Label Text="Hard&#xA0;" FontSize="12" FontAttributes="{Binding HardFontAttr}"
+                               TextColor="{Binding HardTabColor, Converter={StaticResource HexColor}}" />
+                    </Border>
+
+                    <Border x:Name="ExpertTab" StrokeShape="RoundRectangle 10" Padding="13,7"
+                            BackgroundColor="{Binding ExpTabBg, Converter={StaticResource HexColor}}"
+                            Stroke="{Binding ExpTabBorder, Converter={StaticResource HexColor}}" StrokeThickness="1.5">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding SelectDifficultyCommand}" CommandParameter="expert" />
+                        </Border.GestureRecognizers>
+                        <Label Text="Expert&#xA0;" FontSize="12" FontAttributes="{Binding ExpFontAttr}"
+                               TextColor="{Binding ExpTabColor, Converter={StaticResource HexColor}}" />
+                    </Border>
+
+                    <Border x:Name="ExtremeTab" StrokeShape="RoundRectangle 10" Padding="13,7"
+                            BackgroundColor="{Binding ExtTabBg, Converter={StaticResource HexColor}}"
+                            Stroke="{Binding ExtTabBorder, Converter={StaticResource HexColor}}" StrokeThickness="1.5">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding SelectDifficultyCommand}" CommandParameter="extreme" />
+                        </Border.GestureRecognizers>
+                        <Label Text="Extreme&#xA0;" FontSize="12" FontAttributes="{Binding ExtFontAttr}"
+                               TextColor="{Binding ExtTabColor, Converter={StaticResource HexColor}}" />
+                    </Border>
+                </HorizontalStackLayout>
+            </ScrollView>
+
+            <Label Text="PERFORMANCE" FontSize="11" TextColor="{DynamicResource SecondaryText}" CharacterSpacing="1.2" Margin="20,0,20,10" />
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="20,0,20,16">
+                <Border Grid.Column="0" StrokeShape="RoundRectangle 14" BackgroundColor="{DynamicResource SurfaceRaisedBg}" Stroke="{DynamicResource SurfaceRaisedBorder}" StrokeThickness="1" Padding="14,14">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Games Won" FontSize="11" TextColor="{DynamicResource SecondaryText}" />
+                        <Label Text="{Binding GamesWon}" FontSize="24" FontAttributes="Bold" TextColor="{DynamicResource PrimaryText}" />
+                        <Label Text="{Binding WinRateText}" FontSize="11" TextColor="{DynamicResource TertiaryText}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Grid.Column="1" StrokeShape="RoundRectangle 14" BackgroundColor="{DynamicResource SurfaceRaisedBg}" Stroke="{DynamicResource SurfaceRaisedBorder}" StrokeThickness="1" Padding="14,14">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Perfect Wins" FontSize="11" TextColor="{DynamicResource SecondaryText}" />
+                        <Label Text="{Binding PerfectWins}" FontSize="24" FontAttributes="Bold" TextColor="{DynamicResource PrimaryText}" />
+                        <Label Text="No hints - no errors" FontSize="11" TextColor="{DynamicResource TertiaryText}" />
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+
+            <Label Text="BEST RESULTS" FontSize="11" TextColor="{DynamicResource SecondaryText}" CharacterSpacing="1.2" Margin="20,0,20,10" />
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="20,0,20,16">
+                <Border Grid.Column="0" StrokeShape="RoundRectangle 14" BackgroundColor="{DynamicResource StatsBestTimeBg}" Stroke="{DynamicResource StatsBestTimeBorder}" StrokeThickness="1" Padding="14,14">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Best Time" FontSize="11" TextColor="{DynamicResource StatsBestTimeLabel}" CharacterSpacing="0.5" />
+                        <Label Text="{Binding BestTimeText}" FontSize="26" FontAttributes="Bold" TextColor="{DynamicResource PrimaryText}" />
+                        <Border StrokeShape="RoundRectangle 20" BackgroundColor="{DynamicResource StatsBestTimeBadgeBg}" Stroke="Transparent" Padding="8,3" HorizontalOptions="Start">
+                            <Label Text="Personal best" FontSize="10" FontAttributes="Bold" TextColor="{DynamicResource StatsBestTimeLabel}" />
+                        </Border>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Grid.Column="1" StrokeShape="RoundRectangle 14" BackgroundColor="{DynamicResource StatsBestScoreBg}" Stroke="{DynamicResource StatsBestScoreBorder}" StrokeThickness="1" Padding="14,14">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Best Score" FontSize="11" TextColor="{DynamicResource StatsBestScoreLabel}" CharacterSpacing="0.5" />
+                        <Label Text="{Binding BestScore}" FontSize="26" FontAttributes="Bold" TextColor="{DynamicResource PrimaryText}" />
+                        <Border StrokeShape="RoundRectangle 20" BackgroundColor="{DynamicResource StatsBestScoreBadgeBg}" Stroke="Transparent" Padding="8,3" HorizontalOptions="Start">
+                            <Label Text="Personal best" FontSize="10" FontAttributes="Bold" TextColor="{DynamicResource StatsBestScoreLabel}" />
+                        </Border>
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+
+            <Label Text="WIN STREAK" FontSize="11" TextColor="{DynamicResource SecondaryText}" CharacterSpacing="1.2" Margin="20,6,20,10" />
+            <Border StrokeShape="RoundRectangle 14" BackgroundColor="{DynamicResource StatsWinStreakBg}" Stroke="{DynamicResource StatsWinStreakBorder}" StrokeThickness="1" Margin="20,0,20,16" Padding="16,16">
+                <Grid ColumnDefinitions="52,*,Auto" ColumnSpacing="16">
+                    <Border Grid.Column="0" WidthRequest="44" HeightRequest="44" BackgroundColor="{DynamicResource StatsWinStreakIconBg}"
+                            StrokeShape="RoundRectangle 12" Stroke="Transparent" VerticalOptions="Start">
+                        <Image Source="ic_streak_star.png" WidthRequest="22" HeightRequest="22"
+                               HorizontalOptions="Center" VerticalOptions="Center" />
+                    </Border>
+
+                    <VerticalStackLayout Grid.Column="1" Spacing="4">
+                        <Label Text="{Binding BestStreak}" FontSize="32" FontAttributes="Bold" TextColor="#EFAE27" LineHeight="1" />
+                        <Label Text="Best win streak" FontSize="12" TextColor="{DynamicResource SecondaryText}" />
+
+                        <HorizontalStackLayout Spacing="4" Margin="0,4,0,0">
+                            <BoxView WidthRequest="20" HeightRequest="20" CornerRadius="6" Color="{Binding BestStreak, Converter={StaticResource StreakColor}, ConverterParameter=0}" />
+                            <BoxView WidthRequest="20" HeightRequest="20" CornerRadius="6" Color="{Binding BestStreak, Converter={StaticResource StreakColor}, ConverterParameter=1}" />
+                            <BoxView WidthRequest="20" HeightRequest="20" CornerRadius="6" Color="{Binding BestStreak, Converter={StaticResource StreakColor}, ConverterParameter=2}" />
+                            <BoxView WidthRequest="20" HeightRequest="20" CornerRadius="6" Color="{Binding BestStreak, Converter={StaticResource StreakColor}, ConverterParameter=3}" />
+                            <BoxView WidthRequest="20" HeightRequest="20" CornerRadius="6" Color="{Binding BestStreak, Converter={StaticResource StreakColor}, ConverterParameter=4}" />
+                            <BoxView WidthRequest="20" HeightRequest="20" CornerRadius="6" Color="{Binding BestStreak, Converter={StaticResource StreakColor}, ConverterParameter=5}" />
+                            <BoxView WidthRequest="20" HeightRequest="20" CornerRadius="6" Color="{Binding BestStreak, Converter={StaticResource StreakColor}, ConverterParameter=6}" />
+                            <BoxView WidthRequest="20" HeightRequest="20" CornerRadius="6" Color="{Binding BestStreak, Converter={StaticResource StreakColor}, ConverterParameter=7}" />
+                            <BoxView WidthRequest="20" HeightRequest="20" CornerRadius="6" Color="{Binding BestStreak, Converter={StaticResource StreakColor}, ConverterParameter=8}" />
+                            <BoxView WidthRequest="20" HeightRequest="20" CornerRadius="6" Color="{Binding BestStreak, Converter={StaticResource StreakColor}, ConverterParameter=9}" />
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Grid.Column="2" HorizontalOptions="End" VerticalOptions="Center" Spacing="4">
+                        <Label Text="Current" FontSize="11" TextColor="{DynamicResource TertiaryText}" HorizontalOptions="End" />
+                        <Label Text="{Binding CurrentStreak}" FontSize="20" FontAttributes="Bold" TextColor="#EFAE27" HorizontalOptions="End" />
+                    </VerticalStackLayout>
+                </Grid>
+            </Border>
+
+            <Border StrokeShape="RoundRectangle 14"
+                    BackgroundColor="{DynamicResource GhostActionBg}"
+                    Stroke="{DynamicResource SurfaceRaisedBorder}"
+                    StrokeThickness="1.5"
+                    Margin="20,0,20,32"
+                    Padding="0">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding ShareCommand}" />
+                </Border.GestureRecognizers>
+                <Grid ColumnDefinitions="Auto,*" Padding="20,15" ColumnSpacing="10" HorizontalOptions="Center">
+                    <Image Grid.Column="0" Source="ic_share.png" WidthRequest="18" HeightRequest="18" Opacity="0.7" VerticalOptions="Center" />
+                    <Label Grid.Column="1" Text="Share my stats" FontSize="15" FontAttributes="Bold" TextColor="{DynamicResource SecondaryActionFg}" VerticalOptions="Center" />
+                </Grid>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

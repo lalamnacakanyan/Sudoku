@@ -1,0 +1,12 @@
+bin/
+obj/
+.vs/
+.idea/
+*.user
+*.keystore
+*.jks
+*.apk
+*.aab
+.claude/
+**/ads.config.local.json
+TestResults/

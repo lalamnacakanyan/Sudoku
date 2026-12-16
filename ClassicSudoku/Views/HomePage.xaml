@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentPage
+    x:Class="ClassicSudoku.Views.HomePage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:ClassicSudoku.ViewModels"
+    x:DataType="vm:HomeViewModel"
+    BackgroundColor="{DynamicResource PageBg}"
+    Shell.NavBarIsVisible="False">
+
+    <Grid RowDefinitions="*,Auto">
+        <ScrollView Grid.Row="0">
+            <VerticalStackLayout Spacing="0">
+                <Grid ColumnDefinitions="Auto,*,Auto,Auto" Padding="20,52,20,10" ColumnSpacing="8">
+                    <HorizontalStackLayout Grid.Column="0" Spacing="8" VerticalOptions="Center">
+                        <Border WidthRequest="32" HeightRequest="32" BackgroundColor="{DynamicResource HeaderIconBg}"
+                                StrokeShape="RoundRectangle 16" Stroke="{DynamicResource HeaderIconStroke}">
+                            <Image Source="ic_score.png" WidthRequest="20" HeightRequest="20"
+                                   HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Border>
+                        <Label Text="Score" FontSize="13" TextColor="{DynamicResource SecondaryText}"
+                               VerticalOptions="Center" />
+                        <Label Text="{Binding TotalScore}" FontSize="15" FontAttributes="Bold"
+                               TextColor="{DynamicResource ScoreVal}" VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+
+                    <Border Grid.Column="3"
+                            WidthRequest="34"
+                            HeightRequest="34"
+                            HorizontalOptions="End"
+                            StrokeShape="RoundRectangle 17"
+                            BackgroundColor="{DynamicResource ToggleBg}"
+                            Stroke="{DynamicResource ToggleBorder}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ThemeToggleCommand}" />
+                        </Border.GestureRecognizers>
+                        <Label Text="{Binding ThemeIcon}"
+                               FontSize="15"
+                               HorizontalTextAlignment="Center"
+                               VerticalTextAlignment="Center"
+                               TextColor="{DynamicResource ToggleFg}" />
+                    </Border>
+                </Grid>
+
+                <VerticalStackLayout Padding="20,16,20,20" HorizontalOptions="Center" Spacing="6">
+                    <Label Text="CLASSIC" FontSize="11" TextColor="{DynamicResource SecondaryText}"
+                           CharacterSpacing="2" HorizontalOptions="Center" />
+                    <Label Text="Sudoku" FontSize="32" FontAttributes="Bold" TextColor="{DynamicResource PrimaryText}"
+                           HorizontalOptions="Center" />
+                </VerticalStackLayout>
+
+                <Border StrokeShape="RoundRectangle 18" BackgroundColor="{DynamicResource DailyCardBg}"
+                        Stroke="{DynamicResource DailyCardBorder}" StrokeThickness="1.5" Margin="20,0,20,14"
+                        Padding="0">
+                    <VerticalStackLayout Spacing="0">
+                        <BoxView HeightRequest="3" Color="{DynamicResource DailyCardTop}" HorizontalOptions="Fill" />
+                        <Grid ColumnDefinitions="*,Auto" Padding="20,18,20,0" ColumnSpacing="12">
+                            <VerticalStackLayout Grid.Column="0" Spacing="4">
+                                <Label Text="DAILY CHALLENGE" FontSize="11" TextColor="{DynamicResource SecondaryText}"
+                                       CharacterSpacing="1" />
+                                <Label Text="{Binding DailyDateText}" FontSize="26" FontAttributes="Bold"
+                                       TextColor="{DynamicResource DailyTitle}" />
+                                <Label Text="Today's puzzle" FontSize="12" TextColor="{DynamicResource DailySubText}" />
+                            </VerticalStackLayout>
+                            <Border Grid.Column="1" WidthRequest="52" HeightRequest="52"
+                                    BackgroundColor="{DynamicResource DailyIconBg}" StrokeShape="RoundRectangle 14"
+                                    Stroke="{DynamicResource DailyIconBorder}" StrokeThickness="1"
+                                    VerticalOptions="Center">
+                                <Image Source="ic_trophy.png" WidthRequest="26" HeightRequest="26"
+                                       HorizontalOptions="Center" VerticalOptions="Center" />
+                            </Border>
+                        </Grid>
+                        <Border StrokeShape="RoundRectangle 12" BackgroundColor="{DynamicResource DailyCtaBg}"
+                                Stroke="Transparent" Margin="20,16,20,20" Padding="0">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding DailyChallengeCommand}" />
+                            </Border.GestureRecognizers>
+                            <Label Text="Play today's puzzle" FontSize="15" FontAttributes="Bold"
+                                   TextColor="{DynamicResource DailyCtaFg}" HorizontalOptions="Center" Padding="0,12" />
+                        </Border>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10" Margin="20,0,20,14">
+                    <Border Grid.Column="0" StrokeShape="RoundRectangle 14"
+                            BackgroundColor="{DynamicResource SurfaceRaisedBg}"
+                            Stroke="{DynamicResource SurfaceRaisedBorder}" StrokeThickness="1" Padding="12,12">
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Best streak" FontSize="10" TextColor="{DynamicResource SecondaryText}"
+                                   CharacterSpacing="0.5" />
+                            <Label Text="{Binding BestStreak}" FontSize="20" FontAttributes="Bold" TextColor="#EFAE27" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border Grid.Column="1" StrokeShape="RoundRectangle 14"
+                            BackgroundColor="{DynamicResource SurfaceRaisedBg}"
+                            Stroke="{DynamicResource SurfaceRaisedBorder}" StrokeThickness="1" Padding="12,12">
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Games won" FontSize="10" TextColor="{DynamicResource SecondaryText}"
+                                   CharacterSpacing="0.5" />
+                            <Label Text="{Binding TotalGamesWon}" FontSize="20" FontAttributes="Bold"
+                                   TextColor="#A8E06A" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border Grid.Column="2" StrokeShape="RoundRectangle 14"
+                            BackgroundColor="{DynamicResource SurfaceRaisedBg}"
+                            Stroke="{DynamicResource SurfaceRaisedBorder}" StrokeThickness="1" Padding="12,12">
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Best time" FontSize="10" TextColor="{DynamicResource SecondaryText}"
+                                   CharacterSpacing="0.5" />
+                            <Label Text="{Binding BestTimeText}" FontSize="20" FontAttributes="Bold"
+                                   TextColor="#7EC4F8" />
+                        </VerticalStackLayout>
+                    </Border>
+                </Grid>
+
+                <Border StrokeShape="RoundRectangle 14" BackgroundColor="{DynamicResource SurfaceRaisedBg}"
+                        Stroke="{DynamicResource SurfaceRaisedBorder}" StrokeThickness="1" Margin="20,0,20,14"
+                        Padding="14,14">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding HowToPlayCommand}" />
+                    </Border.GestureRecognizers>
+                    <Grid ColumnDefinitions="44,*,Auto" ColumnSpacing="12">
+                        <Border Grid.Column="0" WidthRequest="36" HeightRequest="36"
+                                BackgroundColor="{DynamicResource HeaderIconBg}" StrokeShape="RoundRectangle 10"
+                                Stroke="{DynamicResource HeaderIconStroke}" VerticalOptions="Center">
+                            <Image Source="ic_info.png" WidthRequest="18" HeightRequest="18" HorizontalOptions="Center"
+                                   VerticalOptions="Center" />
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                            <Label Text="How to Play" FontSize="14" FontAttributes="Bold"
+                                   TextColor="{DynamicResource PrimaryText}" />
+                            <Label Text="Rules, tips and strategies" FontSize="12"
+                                   TextColor="{DynamicResource TertiaryText}" />
+                        </VerticalStackLayout>
+                        <Image Grid.Column="2" Source="ic_chevron_right.png" WidthRequest="16" HeightRequest="16"
+                               VerticalOptions="Center" Opacity="0.4" />
+                    </Grid>
+                </Border>
+
+                <BoxView HeightRequest="100" Color="Transparent" />
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <VerticalStackLayout x:Name="ButtonsLayout" Grid.Row="1" Spacing="10" Margin="20,0,20,16"
+                             Opacity="{Binding IsNavigating, Converter={StaticResource BoolToOpacityConverter}, FallbackValue=1}">
+            <Border StrokeShape="RoundRectangle 16"
+                    BackgroundColor="{DynamicResource SecondaryActionBg}"
+                    Stroke="Transparent"
+                    Padding="0"
+                    IsVisible="{Binding HasSavedGame}">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding ContinueGameCommand}" />
+                </Border.GestureRecognizers>
+                <Label Text="{Binding SavedGameInfo, StringFormat='Continue  {0}'}"
+                       FontSize="16"
+                       FontAttributes="Bold"
+                       TextColor="{DynamicResource SecondaryActionFg}"
+                       HorizontalOptions="Center"
+                       Padding="0,14"
+                       CharacterSpacing="0.2" />
+            </Border>
+
+            <Border StrokeShape="RoundRectangle 16" BackgroundColor="{DynamicResource PrimaryActionBg}"
+                    Stroke="Transparent" Padding="0">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding NewGameCommand}" />
+                </Border.GestureRecognizers>
+                <Label Text="New Game" FontSize="18" FontAttributes="Bold"
+                       TextColor="{DynamicResource PrimaryActionFg}" HorizontalOptions="Center" Padding="0,18"
+                       CharacterSpacing="0.3" />
+            </Border>
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

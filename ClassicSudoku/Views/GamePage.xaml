@@ -1,0 +1,320 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="ClassicSudoku.Views.GamePage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ClassicSudoku.ViewModels"
+             xmlns:controls="clr-namespace:ClassicSudoku.Controls"
+             x:DataType="vm:GameViewModel"
+             BackgroundColor="{DynamicResource PageBg}"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False">
+
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto,*">
+        <Button Grid.Row="0"
+                Command="{Binding BackToHomeCommand}"
+                Text="&#x2190;"
+                FontSize="42"
+                BackgroundColor="Transparent"
+                TextColor="{DynamicResource ScoreVal}"
+                Padding="0"
+                Margin="2,2,0,0"
+                HorizontalOptions="Start"
+                VerticalOptions="Start" />
+
+        <Grid Grid.Row="0"
+              RowDefinitions="Auto,Auto"
+              Margin="14,30,16,2"
+              RowSpacing="4">
+            <Grid Grid.Row="0" ColumnDefinitions="*,Auto,*">
+                <HorizontalStackLayout Grid.Column="1"
+                                       Spacing="4"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center">
+                    <Label Text="Score:"
+                           FontSize="13"
+                           VerticalTextAlignment="Center"
+                           TextColor="{DynamicResource ScoreLabel}" />
+                    <Label x:Name="ScoreValueLabel"
+                           Text="{Binding Score}"
+                           FontSize="14"
+                           FontAttributes="Bold"
+                           VerticalTextAlignment="Center"
+                           TextColor="{DynamicResource ScoreVal}" />
+                </HorizontalStackLayout>
+
+                <Border Grid.Column="2"
+                        WidthRequest="34"
+                        HeightRequest="34"
+                        HorizontalOptions="End"
+                        StrokeShape="RoundRectangle 17"
+                        BackgroundColor="{DynamicResource ToggleBg}"
+                        Stroke="{DynamicResource ToggleBorder}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding ThemeToggleCommand}" />
+                    </Border.GestureRecognizers>
+                    <Label Text="{Binding ThemeIcon}"
+                           FontSize="15"
+                           HorizontalTextAlignment="Center"
+                           VerticalTextAlignment="Center"
+                           TextColor="{DynamicResource ToggleFg}" />
+                </Border>
+            </Grid>
+
+            <Grid Grid.Row="1"
+                  Margin="0,26,0,0"
+                  ColumnDefinitions="*,Auto,*"
+                  ColumnSpacing="8">
+                <HorizontalStackLayout Grid.Column="0" Spacing="6" VerticalOptions="Center" HorizontalOptions="Start">
+                    <HorizontalStackLayout.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding TogglePauseCommand}" />
+                    </HorizontalStackLayout.GestureRecognizers>
+                    <Label Text=" &#9208;"
+                           FontSize="18"
+                           FontAttributes="Bold"
+                           TextColor="{DynamicResource ToolLabel}"
+                           VerticalTextAlignment="Center">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding TogglePauseCommand}" />
+                        </Label.GestureRecognizers>
+                    </Label>
+                    <Label Text="{Binding TimerText}"
+                           FontSize="17"
+                           FontAttributes="Bold"
+                           TextColor="{DynamicResource TimerColor}"
+                           VerticalOptions="Center" />
+                </HorizontalStackLayout>
+
+                <Label Grid.Column="1"
+                       Text="{Binding DifficultyText}"
+                       FontSize="13"
+                       TextColor="{DynamicResource DiffColor}"
+                       HorizontalOptions="Center"
+                       VerticalOptions="Center" />
+
+                <HorizontalStackLayout Grid.Column="2" Spacing="4" VerticalOptions="Center" HorizontalOptions="End">
+                    <Label Text="X"
+                           FontSize="13"
+                           CharacterSpacing="3"
+                           TextColor="{Binding MistakeCount, Converter={StaticResource MistakeColorConverter}, ConverterParameter=1}" />
+                    <Label Text="X"
+                           FontSize="13"
+                           CharacterSpacing="3"
+                           TextColor="{Binding MistakeCount, Converter={StaticResource MistakeColorConverter}, ConverterParameter=2}" />
+                    <Label Text="X"
+                           FontSize="13"
+                           CharacterSpacing="3"
+                           TextColor="{Binding MistakeCount, Converter={StaticResource MistakeColorConverter}, ConverterParameter=3}" />
+                </HorizontalStackLayout>
+            </Grid>
+        </Grid>
+
+        <controls:SudokuGridControl x:Name="SudokuBoard"
+                                    Grid.Row="1"
+                                    Cells="{Binding Cells}"
+                                    CellTappedCommand="{Binding CellTappedCommand}"
+                                    Margin="0,0,0,16"
+                                    HorizontalOptions="Center"
+                                    VerticalOptions="Start" />
+
+        <Grid Grid.Row="2" ColumnDefinitions="*,*,*,*" Margin="16,0,16,16" ColumnSpacing="8">
+            <Border Grid.Column="0"
+                    StrokeShape="RoundRectangle 11"
+                    BackgroundColor="{DynamicResource ToolBg}"
+                    Stroke="{DynamicResource ToolBorder}"
+                    StrokeThickness="1"
+                    Padding="6,4">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding UndoCommand}" />
+                </Border.GestureRecognizers>
+                <VerticalStackLayout Spacing="2" HorizontalOptions="Center">
+                    <Label Text="&#x21BA;"
+                           FontSize="34"
+                           TextColor="{DynamicResource ToolFg}"
+                           HorizontalTextAlignment="Center" />
+                    <Label Text="Undo"
+                           FontSize="10"
+                           TextColor="{DynamicResource ToolLabel}"
+                           HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Grid.Column="1"
+                    StrokeShape="RoundRectangle 11"
+                    BackgroundColor="{DynamicResource ToolBg}"
+                    Stroke="{DynamicResource ToolBorder}"
+                    StrokeThickness="1"
+                    Padding="6,4">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding EraseCommand}" />
+                </Border.GestureRecognizers>
+                <VerticalStackLayout Spacing="2" HorizontalOptions="Center">
+                    <Label Text="&#x232B;"
+                           FontSize="32"
+                           TextColor="{DynamicResource ToolFg}"
+                           HorizontalTextAlignment="Center" />
+                    <Label Text="Erase"
+                           FontSize="10"
+                           TextColor="{DynamicResource ToolLabel}"
+                           HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Grid.Column="2"
+                    StrokeShape="RoundRectangle 11"
+                    BackgroundColor="{DynamicResource ToolBg}"
+                    Stroke="{DynamicResource ToolBorder}"
+                    StrokeThickness="1"
+                    Padding="6,4">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding ToggleNoteModeCommand}" />
+                </Border.GestureRecognizers>
+                <Grid RowDefinitions="Auto,Auto">
+                    <Grid>
+                        <Label Text="&#x270E;"
+                               FontSize="32"
+                               TextColor="{DynamicResource ToolFg}"
+                               HorizontalTextAlignment="Center" />
+                        <Border IsVisible="{Binding IsNoteMode}"
+                                BackgroundColor="{DynamicResource HintBadgeBg}"
+                                StrokeShape="RoundRectangle 12"
+                                Padding="5,1"
+                                HorizontalOptions="End"
+                                VerticalOptions="Start">
+                            <Label Text="ON"
+                                   FontSize="10"
+                                   FontAttributes="Bold"
+                                   TextColor="{DynamicResource HintBadgeFg}" />
+                        </Border>
+                        <Border IsVisible="{Binding IsNoteMode, Converter={StaticResource InverseBoolConverter}}"
+                                BackgroundColor="{DynamicResource OffBadgeBg}"
+                                StrokeShape="RoundRectangle 12"
+                                Padding="5"
+                                HorizontalOptions="End"
+                                VerticalOptions="Start">
+                            <Label Text="OFF"
+                                   FontSize="10"
+                                   FontAttributes="Bold"
+                                   TextColor="{DynamicResource OffBadgeFg}" />
+                        </Border>
+                    </Grid>
+                    <Label Grid.Row="1"
+                           Text="Pencil"
+                           FontSize="10"
+                           TextColor="{DynamicResource ToolLabel}"
+                           HorizontalTextAlignment="Center" />
+                </Grid>
+            </Border>
+
+            <Border Grid.Column="3"
+                    StrokeShape="RoundRectangle 11"
+                    BackgroundColor="{DynamicResource HintBg}"
+                    Stroke="{DynamicResource HintBorder}"
+                    StrokeThickness="1"
+                    Padding="6,4">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding HintCommand}" />
+                </Border.GestureRecognizers>
+                <Grid RowDefinitions="Auto,Auto">
+                    <Grid>
+                        <Label Text="&#x1F4A1;"
+                               FontSize="30"
+                               TextColor="{DynamicResource HintFg}"
+                               HorizontalTextAlignment="Center" />
+                        <Border BackgroundColor="{DynamicResource HintBadgeBg}"
+                                StrokeShape="RoundRectangle 12"
+                                Padding="6,1"
+                                HorizontalOptions="End"
+                                VerticalOptions="Start">
+                            <Label Text="{Binding HintRemaining}"
+                                   FontSize="10"
+                                   FontAttributes="Bold"
+                                   TextColor="{DynamicResource HintBadgeFg}" />
+                        </Border>
+                    </Grid>
+                    <Label Grid.Row="1"
+                           Text="Hint"
+                           FontSize="10"
+                           TextColor="{DynamicResource ToolLabel}"
+                           HorizontalTextAlignment="Center" />
+                </Grid>
+            </Border>
+        </Grid>
+
+        <controls:NumberPadControl Grid.Row="3"
+                                   Margin="16,0"
+                                   NumberPadItems="{Binding NumberPadItems}"
+                                   NumberTappedCommand="{Binding NumberTappedCommand}" />
+
+        <Grid Grid.RowSpan="5"
+              IsVisible="{Binding ShowWinDialog}"
+              BackgroundColor="{DynamicResource OverlayBg}"
+              Padding="24">
+            <Border BackgroundColor="{DynamicResource DialogBg}" StrokeShape="RoundRectangle 16" Padding="20" VerticalOptions="Center">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Congratulations!" FontSize="22" FontAttributes="Bold" HorizontalTextAlignment="Center" TextColor="{DynamicResource DialogText}" />
+                    <HorizontalStackLayout Spacing="8" HorizontalOptions="Center">
+                        <Label Text="Time:" FontAttributes="Bold" TextColor="{DynamicResource DialogText}" />
+                        <Label Text="{Binding TimerText}" TextColor="{DynamicResource DialogSubText}" />
+                    </HorizontalStackLayout>
+                    <HorizontalStackLayout Spacing="8" HorizontalOptions="Center">
+                        <Label Text="Score:" FontAttributes="Bold" TextColor="{DynamicResource DialogText}" />
+                        <Label Text="{Binding Score}" TextColor="{DynamicResource DialogSubText}" />
+                    </HorizontalStackLayout>
+                    <Label Text="{Binding WinSummary}" HorizontalTextAlignment="Center" TextColor="{DynamicResource DialogSubText}" />
+                    <Button Text="Share Result" IsEnabled="False" />
+                    <Button Text="New Game" Command="{Binding WinNewGameCommand}" />
+                    <Button Text="Home" Command="{Binding WinHomeCommand}" />
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
+
+        <Grid Grid.RowSpan="5"
+              IsVisible="{Binding ShowLoseDialog}"
+              BackgroundColor="{DynamicResource OverlayBg}"
+              Padding="24">
+            <Border BackgroundColor="{DynamicResource DialogBg}" StrokeShape="RoundRectangle 16" Padding="20" VerticalOptions="Center">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Game Over" FontSize="22" FontAttributes="Bold" HorizontalTextAlignment="Center" TextColor="{DynamicResource DialogText}" />
+                    <Label Text="You made 3 mistakes." HorizontalTextAlignment="Center" TextColor="{DynamicResource DialogSubText}" />
+                    <Button Text="Try Again" Command="{Binding TryAgainCommand}" />
+                    <Button Text="New Game" Command="{Binding LoseNewGameCommand}" />
+                    <Button Text="Home" Command="{Binding LoseHomeCommand}" />
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
+
+        <Grid Grid.RowSpan="5"
+              IsVisible="{Binding IsBusy}"
+              BackgroundColor="{DynamicResource BusyOverlayBg}"
+              InputTransparent="False">
+            <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="10">
+                <ActivityIndicator IsRunning="True" Color="{DynamicResource ScoreVal}" />
+                <Label Text="Loading game..."
+                       FontSize="14"
+                       TextColor="{DynamicResource BusyText}"
+                       HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+        </Grid>
+
+        <Grid Grid.RowSpan="5"
+              IsVisible="{Binding ShowPauseOverlay}"
+              BackgroundColor="{DynamicResource OverlayBg}"
+              InputTransparent="False"
+              Padding="24">
+            <Border BackgroundColor="{DynamicResource DialogBg}" StrokeShape="RoundRectangle 16" Padding="20" VerticalOptions="Center">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Paused"
+                           FontSize="24"
+                           FontAttributes="Bold"
+                           HorizontalTextAlignment="Center"
+                           TextColor="{DynamicResource DialogText}" />
+                    <Label Text="Game is paused."
+                           HorizontalTextAlignment="Center"
+                           TextColor="{DynamicResource DialogSubText}" />
+                    <Button Text="Resume" Command="{Binding TogglePauseCommand}" />
+                    <Button Text="Home" Command="{Binding BackToHomeCommand}" />
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
+    </Grid>
+</ContentPage>

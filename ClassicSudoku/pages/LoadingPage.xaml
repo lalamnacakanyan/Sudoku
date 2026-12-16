@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage
+    x:Class="ClassicSudoku.LoadingPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    BackgroundColor="{DynamicResource PageBg}"
+    NavigationPage.HasNavigationBar="False"
+    Shell.NavBarIsVisible="False">
+
+    <ContentPage.Resources>
+        <!-- Cells start invisible; LoadingPage.xaml.cs animates them in one by one. -->
+        <Style x:Key="LoadingCell" TargetType="Border">
+            <Setter Property="StrokeThickness" Value="0" />
+            <Setter Property="BackgroundColor" Value="{DynamicResource CellGiven}" />
+            <Setter Property="StrokeShape" Value="RoundRectangle 8" />
+            <Setter Property="Opacity" Value="0" />
+            <Setter Property="Scale" Value="0.55" />
+        </Style>
+
+        <Style x:Key="LoadingDigit" TargetType="Label">
+            <Setter Property="TextColor" Value="{DynamicResource ShellAccent}" />
+            <Setter Property="FontSize" Value="17" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="HorizontalOptions" Value="Center" />
+            <Setter Property="VerticalOptions" Value="Center" />
+        </Style>
+    </ContentPage.Resources>
+
+    <Grid x:Name="Root">
+        <VerticalStackLayout
+            Spacing="26"
+            HorizontalOptions="Center"
+            VerticalOptions="Center">
+
+            <!-- Sudoku board logo -->
+            <Border
+                x:Name="BoardCard"
+                WidthRequest="148"
+                HeightRequest="148"
+                Padding="14"
+                StrokeThickness="1"
+                Stroke="{DynamicResource SurfaceRaisedBorder}"
+                BackgroundColor="{DynamicResource SurfaceRaisedBg}"
+                StrokeShape="RoundRectangle 30"
+                HorizontalOptions="Center">
+
+                <Grid
+                    x:Name="CellGrid"
+                    RowSpacing="6"
+                    ColumnSpacing="6">
+
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource LoadingCell}">
+                        <Label Text="5" Style="{StaticResource LoadingDigit}" />
+                    </Border>
+                    <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource LoadingCell}">
+                        <Label Text="3" Style="{StaticResource LoadingDigit}" />
+                    </Border>
+                    <Border Grid.Row="0" Grid.Column="2" Style="{StaticResource LoadingCell}">
+                        <Label Text="8" Style="{StaticResource LoadingDigit}" />
+                    </Border>
+
+                    <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource LoadingCell}">
+                        <Label Text="1" Style="{StaticResource LoadingDigit}" />
+                    </Border>
+                    <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource LoadingCell}">
+                        <Label Text="9" Style="{StaticResource LoadingDigit}" />
+                    </Border>
+                    <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource LoadingCell}">
+                        <Label Text="4" Style="{StaticResource LoadingDigit}" />
+                    </Border>
+
+                    <Border Grid.Row="2" Grid.Column="0" Style="{StaticResource LoadingCell}">
+                        <Label Text="7" Style="{StaticResource LoadingDigit}" />
+                    </Border>
+                    <Border Grid.Row="2" Grid.Column="1" Style="{StaticResource LoadingCell}">
+                        <Label Text="2" Style="{StaticResource LoadingDigit}" />
+                    </Border>
+                    <Border Grid.Row="2" Grid.Column="2" Style="{StaticResource LoadingCell}">
+                        <Label Text="6" Style="{StaticResource LoadingDigit}" />
+                    </Border>
+
+                </Grid>
+            </Border>
+
+            <VerticalStackLayout x:Name="TextBlock" Spacing="8" Opacity="0">
+                <Label
+                    Text="Classic Sudoku"
+                    TextColor="{DynamicResource PrimaryText}"
+                    FontSize="26"
+                    FontAttributes="Bold"
+                    HorizontalOptions="Center" />
+
+                <Label
+                    x:Name="LoadingText"
+                    Text="Loading..."
+                    TextColor="{DynamicResource SecondaryText}"
+                    FontSize="15"
+                    HorizontalTextAlignment="Center"
+                    WidthRequest="220"
+                    HorizontalOptions="Center" />
+            </VerticalStackLayout>
+
+            <ProgressBar
+                x:Name="Progress"
+                Progress="0"
+                WidthRequest="200"
+                HeightRequest="4"
+                Opacity="0"
+                ProgressColor="{DynamicResource ShellAccent}"
+                BackgroundColor="{DynamicResource SurfaceRaisedBorder}"
+                HorizontalOptions="Center" />
+
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>
