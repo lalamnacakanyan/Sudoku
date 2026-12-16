@@ -3,16 +3,31 @@ using ClassicSudoku.Core.Enums;
 
 namespace ClassicSudoku.Models;
 
-public partial class DifficultyLevelModel : ObservableObject
+/// <summary>Difficulty card model. Explicit properties (no source generators) so the IDE always resolves them.</summary>
+public class DifficultyLevelModel : ObservableObject
 {
-    [ObservableProperty] private string name = string.Empty;
-    [ObservableProperty] private string description = string.Empty;
-    [ObservableProperty] private string accentColor = "#378ADD";
-    [ObservableProperty] private string bgColor = "#1E2A3A";
-    [ObservableProperty] private string iconBgColor = "#1A3050";
-    [ObservableProperty] private string badgeBgColor = "#152030";
-    [ObservableProperty] private string iconSource = string.Empty;
+    private string _name = string.Empty;
+    private string _description = string.Empty;
+    private string _accentColor = "#378ADD";
+    private string _bgColor = "#1E2A3A";
+    private string _iconBgColor = "#1A3050";
+    private string _badgeBgColor = "#152030";
+    private string _iconSource = string.Empty;
     private string _badge = string.Empty;
+    private Difficulty? _difficulty;
+    private int _bestScore;
+    private int _maxScore;
+    private int _stars;
+    private double _progress;
+    private bool _isLocked;
+
+    public string Name { get => _name; set => SetProperty(ref _name, value); }
+    public string Description { get => _description; set => SetProperty(ref _description, value); }
+    public string AccentColor { get => _accentColor; set => SetProperty(ref _accentColor, value); }
+    public string BgColor { get => _bgColor; set => SetProperty(ref _bgColor, value); }
+    public string IconBgColor { get => _iconBgColor; set => SetProperty(ref _iconBgColor, value); }
+    public string BadgeBgColor { get => _badgeBgColor; set => SetProperty(ref _badgeBgColor, value); }
+    public string IconSource { get => _iconSource; set => SetProperty(ref _iconSource, value); }
 
     public string Badge
     {
@@ -22,12 +37,13 @@ public partial class DifficultyLevelModel : ObservableObject
             if (SetProperty(ref _badge, value)) OnPropertyChanged(nameof(HasBadge));
         }
     }
-    [ObservableProperty] private Difficulty? difficulty;
-    [ObservableProperty] private int bestScore;
-    [ObservableProperty] private int maxScore;
-    [ObservableProperty] private int stars;
-    [ObservableProperty] private double progress;
-    [ObservableProperty] private bool isLocked;
+
+    public Difficulty? Difficulty { get => _difficulty; set => SetProperty(ref _difficulty, value); }
+    public int BestScore { get => _bestScore; set => SetProperty(ref _bestScore, value); }
+    public int MaxScore { get => _maxScore; set => SetProperty(ref _maxScore, value); }
+    public int Stars { get => _stars; set => SetProperty(ref _stars, value); }
+    public double Progress { get => _progress; set => SetProperty(ref _progress, value); }
+    public bool IsLocked { get => _isLocked; set => SetProperty(ref _isLocked, value); }
 
     public bool HasBadge => !string.IsNullOrEmpty(Badge);
 
