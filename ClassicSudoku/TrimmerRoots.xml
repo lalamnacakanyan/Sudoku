@@ -1,0 +1,8 @@
+<linker>
+  <!-- XAML pages, view models and converters are created through reflection / DI and compiled bindings
+       may be skipped; keep the whole app assembly and the core library intact (they are small). -->
+  <assembly fullname="ClassicSudoku" preserve="all" />
+  <assembly fullname="ClassicSudoku.Core" preserve="all" />
+  <!-- sqlite-net maps tables by reflection over the model properties. -->
+  <assembly fullname="SQLite-net" preserve="all" />
+</linker>

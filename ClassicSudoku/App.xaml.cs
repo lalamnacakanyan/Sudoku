@@ -1,3 +1,4 @@
+using ClassicSudoku.Core.Ads;
 using ClassicSudoku.Services.Interfaces;
 using ClassicSudoku.Services.Local;
 using ClassicSudoku.Views;
@@ -38,10 +39,34 @@ public partial class App : Application
     {
         await _services.GetRequiredService<PuzzleBankService>().WarmUpAsync();
 
+        // Bring back an unfinished game (it returns Paused; the player taps Continue).
+        if (_services.GetService<IGameService>() is { } games)
+        {
+            await games.RestoreSavedGameAsync();
+        }
+
+        // UMP consent first, then ads. Runs in the background: the game never waits for ads.
+        _ = Task.Run(async () =>
+        {
+            try { await _services.GetRequiredService<IAdService>().InitializeAsync(); }
+            catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"Ad init failed: {ex.Message}"); }
+        });
+
         if (_services.GetService<IGameService>() is GameService gameService)
         {
             await gameService.PrewarmAsync();
         }
+    }
+
+    protected override Window CreateWindow(IActivationState? activationState)
+    {
+        var window = base.CreateWindow(activationState);
+
+        // Leaving the app (home button, call, task switcher, screen off) pauses the timer and saves right away,
+        // so nothing is lost if Android later kills the process.
+        window.Deactivated += (_, _) => _services.GetService<IGameService>()?.OnAppBackgrounded();
+        window.Stopped += (_, _) => _services.GetService<IGameService>()?.OnAppBackgrounded();
+        return window;
     }
 
     public static void ApplyTheme(bool isDark)

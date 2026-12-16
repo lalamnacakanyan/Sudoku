@@ -9,7 +9,7 @@
              Shell.NavBarIsVisible="False"
              Shell.TabBarIsVisible="False">
 
-    <Grid RowDefinitions="Auto,Auto,Auto,Auto,*">
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto">
         <Button Grid.Row="0"
                 Command="{Binding BackToHomeCommand}"
                 Text="&#x2190;"
@@ -43,10 +43,11 @@
                 </HorizontalStackLayout>
 
                 <Border Grid.Column="2"
-                        WidthRequest="34"
-                        HeightRequest="34"
+                        WidthRequest="44"
+                        HeightRequest="44"
+                        SemanticProperties.Description="Switch light or dark theme"
                         HorizontalOptions="End"
-                        StrokeShape="RoundRectangle 17"
+                        StrokeShape="RoundRectangle 22"
                         BackgroundColor="{DynamicResource ToggleBg}"
                         Stroke="{DynamicResource ToggleBorder}">
                     <Border.GestureRecognizers>
@@ -64,7 +65,9 @@
                   Margin="0,26,0,0"
                   ColumnDefinitions="*,Auto,*"
                   ColumnSpacing="8">
-                <HorizontalStackLayout Grid.Column="0" Spacing="6" VerticalOptions="Center" HorizontalOptions="Start">
+                <HorizontalStackLayout Grid.Column="0" Spacing="6" VerticalOptions="Center" HorizontalOptions="Start"
+                                       MinimumHeightRequest="48"
+                                       SemanticProperties.Description="Pause or resume the game">
                     <HorizontalStackLayout.GestureRecognizers>
                         <TapGestureRecognizer Command="{Binding TogglePauseCommand}" />
                     </HorizontalStackLayout.GestureRecognizers>
@@ -116,10 +119,13 @@
                                     HorizontalOptions="Center"
                                     VerticalOptions="Start" />
 
-        <Grid Grid.Row="2" ColumnDefinitions="*,*,*,*" Margin="16,0,16,16" ColumnSpacing="8">
+        <Grid Grid.Row="2" ColumnDefinitions="*,*,*,*,*" Margin="12,0,12,12" ColumnSpacing="6">
             <Border Grid.Column="0"
                     StrokeShape="RoundRectangle 11"
                     BackgroundColor="{DynamicResource ToolBg}"
+                    MinimumHeightRequest="56"
+                    SemanticProperties.Description="Undo last move"
+                    Opacity="{Binding CanUndo, Converter={StaticResource DimWhenFalseConverter}}"
                     Stroke="{DynamicResource ToolBorder}"
                     StrokeThickness="1"
                     Padding="6,4">
@@ -143,6 +149,32 @@
                     BackgroundColor="{DynamicResource ToolBg}"
                     Stroke="{DynamicResource ToolBorder}"
                     StrokeThickness="1"
+                    Padding="6,4"
+                    MinimumHeightRequest="56"
+                    SemanticProperties.Description="Redo move"
+                    Opacity="{Binding CanRedo, Converter={StaticResource DimWhenFalseConverter}}">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding RedoCommand}" />
+                </Border.GestureRecognizers>
+                <VerticalStackLayout Spacing="2" HorizontalOptions="Center">
+                    <Label Text="&#x21BB;"
+                           FontSize="34"
+                           TextColor="{DynamicResource ToolFg}"
+                           HorizontalTextAlignment="Center" />
+                    <Label Text="Redo"
+                           FontSize="11"
+                           TextColor="{DynamicResource ToolLabel}"
+                           HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Grid.Column="2"
+                    MinimumHeightRequest="56"
+                    SemanticProperties.Description="Erase cell"
+                    StrokeShape="RoundRectangle 11"
+                    BackgroundColor="{DynamicResource ToolBg}"
+                    Stroke="{DynamicResource ToolBorder}"
+                    StrokeThickness="1"
                     Padding="6,4">
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Command="{Binding EraseCommand}" />
@@ -159,7 +191,9 @@
                 </VerticalStackLayout>
             </Border>
 
-            <Border Grid.Column="2"
+            <Border Grid.Column="3"
+                    MinimumHeightRequest="56"
+                    SemanticProperties.Description="Toggle pencil notes"
                     StrokeShape="RoundRectangle 11"
                     BackgroundColor="{DynamicResource ToolBg}"
                     Stroke="{DynamicResource ToolBorder}"
@@ -205,7 +239,9 @@
                 </Grid>
             </Border>
 
-            <Border Grid.Column="3"
+            <Border Grid.Column="4"
+                    MinimumHeightRequest="56"
+                    SemanticProperties.Description="Get a hint by watching a short ad"
                     StrokeShape="RoundRectangle 11"
                     BackgroundColor="{DynamicResource HintBg}"
                     Stroke="{DynamicResource HintBorder}"
@@ -232,7 +268,7 @@
                         </Border>
                     </Grid>
                     <Label Grid.Row="1"
-                           Text="Hint"
+                           Text="Hint (ad)"
                            FontSize="10"
                            TextColor="{DynamicResource ToolLabel}"
                            HorizontalTextAlignment="Center" />
@@ -245,7 +281,7 @@
                                    NumberPadItems="{Binding NumberPadItems}"
                                    NumberTappedCommand="{Binding NumberTappedCommand}" />
 
-        <Grid Grid.RowSpan="5"
+        <Grid Grid.RowSpan="6"
               IsVisible="{Binding ShowWinDialog}"
               BackgroundColor="{DynamicResource OverlayBg}"
               Padding="24">
@@ -268,7 +304,7 @@
             </Border>
         </Grid>
 
-        <Grid Grid.RowSpan="5"
+        <Grid Grid.RowSpan="6"
               IsVisible="{Binding ShowLoseDialog}"
               BackgroundColor="{DynamicResource OverlayBg}"
               Padding="24">
@@ -283,7 +319,7 @@
             </Border>
         </Grid>
 
-        <Grid Grid.RowSpan="5"
+        <Grid Grid.RowSpan="6"
               IsVisible="{Binding IsBusy}"
               BackgroundColor="{DynamicResource BusyOverlayBg}"
               InputTransparent="False">
@@ -296,7 +332,7 @@
             </VerticalStackLayout>
         </Grid>
 
-        <Grid Grid.RowSpan="5"
+        <Grid Grid.RowSpan="6"
               IsVisible="{Binding ShowPauseOverlay}"
               BackgroundColor="{DynamicResource OverlayBg}"
               InputTransparent="False"
@@ -315,6 +351,24 @@
                     <Button Text="Home" Command="{Binding BackToHomeCommand}" />
                 </VerticalStackLayout>
             </Border>
+        </Grid>
+
+        <ContentView x:Name="BannerHost"
+                     Grid.Row="5"
+                     HorizontalOptions="Fill"
+                     MinimumHeightRequest="0" />
+
+        <Grid Grid.RowSpan="6"
+              IsVisible="{Binding IsAdBusy}"
+              BackgroundColor="{DynamicResource BusyOverlayBg}"
+              InputTransparent="False">
+            <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="10">
+                <ActivityIndicator IsRunning="{Binding IsAdBusy}" Color="{DynamicResource ScoreVal}" />
+                <Label Text="{Binding AdStatusText}"
+                       FontSize="14"
+                       TextColor="{DynamicResource BusyText}"
+                       HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
         </Grid>
     </Grid>
 </ContentPage>

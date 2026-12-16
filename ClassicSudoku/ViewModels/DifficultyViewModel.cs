@@ -13,7 +13,7 @@ public partial class DifficultyViewModel : Base.BaseViewModel
     private readonly IStatsService _statsService;
     private const int ExtremeUnlockWins = 1;
     private const string ExtremeLockedDescription = "Complete 1 expert game to unlock";
-    private const string ExtremeUnlockedDescription = "22-26 hints - final test";
+    private const string ExtremeUnlockedDescription = "22-24 givens - final test";
 
     // Levels are built once. Theme changes only patch colors — no re-allocation.
     private List<DifficultyLevelModel>? _allModels;
@@ -58,7 +58,7 @@ public partial class DifficultyViewModel : Base.BaseViewModel
         {
             MakeLevel(
                 name:        "Beginner",
-                description: "50+ hints - perfect to start",
+                description: "46-50 givens - perfect to start",
                 accent:      "#378ADD",
                 bgDark:      "#1E2A3A", bgLight: "#E7EEF9",
                 iconDark:    "#1A3050", iconLight: "#D8E4F8",
@@ -69,7 +69,7 @@ public partial class DifficultyViewModel : Base.BaseViewModel
 
             MakeLevel(
                 name:        "Easy",
-                description: "36-45 hints - relaxing pace",
+                description: "38-45 givens - relaxing pace",
                 accent:      "#80C040",
                 bgDark:      "#1A2E22", bgLight: "#EAF4E8",
                 iconDark:    "#1A2E15", iconLight: "#DBEFD6",
@@ -80,7 +80,7 @@ public partial class DifficultyViewModel : Base.BaseViewModel
 
             MakeLevel(
                 name:        "Medium",
-                description: "27-35 hints - think ahead",
+                description: "32-37 givens - think ahead",
                 accent:      "#EFAE27",
                 bgDark:      "#2A2218", bgLight: "#FBF2DF",
                 iconDark:    "#2A1E0A", iconLight: "#F6E7BE",
@@ -91,7 +91,7 @@ public partial class DifficultyViewModel : Base.BaseViewModel
 
             MakeLevel(
                 name:        "Hard",
-                description: "20-26 hints - real challenge",
+                description: "28-31 givens - real challenge",
                 accent:      "#E24B4A",
                 bgDark:      "#2A1E1E", bgLight: "#F9E9E9",
                 iconDark:    "#2A1010", iconLight: "#F3D3D3",
@@ -102,7 +102,7 @@ public partial class DifficultyViewModel : Base.BaseViewModel
 
             MakeLevel(
                 name:        "Expert",
-                description: "23-28 hints - logic master",
+                description: "25-27 givens - logic master",
                 accent:      "#9D96EE",
                 bgDark:      "#22182A", bgLight: "#EFEAFC",
                 iconDark:    "#1E1030", iconLight: "#EFEAFC",

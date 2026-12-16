@@ -15,6 +15,7 @@
             <converters:BoolToBrushConverter x:Key="BoolToBrushConverter" />
             <converters:InverseBoolConverter x:Key="InverseBoolConverter" />
             <converters:BoolToOpacityConverter x:Key="BoolToOpacityConverter" />
+            <converters:DimWhenFalseConverter x:Key="DimWhenFalseConverter" />
             <converters:CellStateToColorConverter x:Key="CellStateToColorConverter" />
             <converters:CellTextColorConverter x:Key="CellTextColorConverter" />
             <converters:TimeSpanToStringConverter x:Key="TimeSpanToStringConverter" />

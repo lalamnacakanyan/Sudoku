@@ -1,6 +1,16 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-	<application android:allowBackup="true" android:icon="@mipmap/appicon" android:roundIcon="@mipmap/appicon_round" android:supportsRtl="true"></application>
+	<!-- allowBackup=false: game progress and the pending-hint ledger stay on this device only (no cloud backup). -->
+	<application android:allowBackup="false"
+	             android:icon="@mipmap/appicon"
+	             android:roundIcon="@mipmap/appicon_round"
+	             android:supportsRtl="true">
+		<!-- AdMob App ID is injected from AdMob.config.props (Release) or Google's test App ID (Debug). -->
+		<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID"
+		           android:value="${ADMOB_APP_ID}" />
+	</application>
 	<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 	<uses-permission android:name="android.permission.INTERNET" />
+	<!-- Required (Android 13+ / target 33+) to read the advertising ID for AdMob. -->
+	<uses-permission android:name="com.google.android.gms.permission.AD_ID" />
 </manifest>

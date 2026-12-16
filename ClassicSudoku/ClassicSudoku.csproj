@@ -1,9 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFrameworks>net8.0-android</TargetFrameworks>
-    <TargetFrameworks Condition="!$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net8.0-ios;net8.0-maccatalyst</TargetFrameworks>
-    <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net8.0-windows10.0.19041.0</TargetFrameworks>
+    <TargetFrameworks>net11.0-android</TargetFrameworks>
+    <TargetFrameworks Condition="!$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net11.0-ios;net11.0-maccatalyst</TargetFrameworks>
+    <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net11.0-windows10.0.19041.0</TargetFrameworks>
 
     <OutputType>Exe</OutputType>
     <RootNamespace>ClassicSudoku</RootNamespace>
@@ -12,22 +12,95 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
 
-    <ApplicationTitle>Sudoku</ApplicationTitle>
-    <ApplicationId>com.companyname.classicsudoku</ApplicationId>
-    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <ApplicationTitle>Classic Sudoku</ApplicationTitle>
+    <!-- Permanent once uploaded to Google Play. Change it BEFORE the first upload if you want another name. -->
+    <ApplicationId>com.dalagagames.classicsudoku</ApplicationId>
+    <!-- versionName / versionCode. Increase ApplicationVersion for EVERY upload to Play. -->
+    <ApplicationDisplayVersion>1.0.0</ApplicationDisplayVersion>
     <ApplicationVersion>1</ApplicationVersion>
 
     <WindowsPackageType>None</WindowsPackageType>
 
     <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
     <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">15.0</SupportedOSPlatformVersion>
-    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">21.0</SupportedOSPlatformVersion>
+    <!-- Plugin.AdMob (Google Mobile Ads Next-Gen SDK) requires API 24+ -->
+    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>
     <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</SupportedOSPlatformVersion>
     <TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>
   </PropertyGroup>
 
+  <!-- ===== Android: release packaging for Google Play ===== -->
+  <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+    <!-- Targets the Android API level of the installed .NET 11 Android workload (Play requires the current level). -->
+    <AndroidManifestPlaceholders>ADMOB_APP_ID=$(AdMobAppId)</AndroidManifestPlaceholders>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android' And '$(Configuration)' == 'Release'">
+    <!-- AAB for Play Store (upload this), 64-bit only ABIs are fine for Play; keep both 64-bit ABIs. -->
+    <AndroidPackageFormat>aab</AndroidPackageFormat>
+    <RuntimeIdentifiers>android-arm64;android-x64</RuntimeIdentifiers>
+    <AndroidUseAapt2>true</AndroidUseAapt2>
+    <!-- Shrink managed code but keep reflection-based XAML / bindings working (see TrimmerRoots.xml). -->
+    <PublishTrimmed>true</PublishTrimmed>
+    <TrimMode>partial</TrimMode>
+    <!-- R8 shrinks Java code. AdMob/UMP ship their own consumer rules; extra rules live in proguard.cfg. -->
+    <AndroidLinkTool>r8</AndroidLinkTool>
+    <EnableLLVM>false</EnableLLVM>
+    <DebugSymbols>false</DebugSymbols>
+    <DebugType>none</DebugType>
+    <!-- Signing: supply via command line / CI secrets only. NEVER commit keystores or passwords:
+         -p:AndroidKeyStore=true -p:AndroidSigningKeyStore=... -p:AndroidSigningKeyAlias=... -p:AndroidSigningKeyPass=... -p:AndroidSigningStorePass=... -->
+  </PropertyGroup>
+
+  <!-- ===== AdMob ids: one file (AdMob.config.props), test ids for Debug ===== -->
+  <Import Project="AdMob.config.props" />
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+    <AdMobAppId>ca-app-pub-3940256099942544~3347511713</AdMobAppId>
+    <AdMobBannerUnitId>ca-app-pub-3940256099942544/9214589741</AdMobBannerUnitId>
+    <AdMobInterstitialUnitId>ca-app-pub-3940256099942544/1033173712</AdMobInterstitialUnitId>
+    <AdMobRewardedUnitId>ca-app-pub-3940256099942544/5224354917</AdMobRewardedUnitId>
+  </PropertyGroup>
+
+  <!-- Re-evaluate the placeholder after the import above so Debug/Release values are final. -->
+  <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+    <AndroidManifestPlaceholders>ADMOB_APP_ID=$(AdMobAppId)</AndroidManifestPlaceholders>
+  </PropertyGroup>
+
+  <Target Name="ValidateAdMobConfig" BeforeTargets="PrepareForBuild" Condition="'$(Configuration)' == 'Release' And '$(AllowPlaceholderAdIds)' != 'true' And $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+    <Error Condition="$(AdMobAppId.Contains('REPLACE_ME')) Or $(AdMobBannerUnitId.Contains('REPLACE_ME')) Or $(AdMobInterstitialUnitId.Contains('REPLACE_ME')) Or $(AdMobRewardedUnitId.Contains('REPLACE_ME'))"
+           Text="AdMob.config.props still contains REPLACE_ME placeholders. Paste your real AdMob App ID and ad unit IDs there before building a Release (AAB) for Google Play." />
+  </Target>
+
+  <!-- Make the ad unit ids readable at runtime (AdIds.cs) without a second config file. -->
   <ItemGroup>
-    <MauiIcon Include="Resources\AppIcon\appicon.svg"  Color="#2E5BFF" />
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>AdMob.BannerUnitId</_Parameter1>
+      <_Parameter2>$(AdMobBannerUnitId)</_Parameter2>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>AdMob.InterstitialUnitId</_Parameter1>
+      <_Parameter2>$(AdMobInterstitialUnitId)</_Parameter2>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>AdMob.RewardedUnitId</_Parameter1>
+      <_Parameter2>$(AdMobRewardedUnitId)</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>Legal.PrivacyPolicyUrl</_Parameter1>
+      <_Parameter2>$(PrivacyPolicyUrl)</_Parameter2>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>Legal.TermsOfUseUrl</_Parameter1>
+      <_Parameter2>$(TermsOfUseUrl)</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+  <ItemGroup>
+    <MauiIcon Include="Resources\AppIcon\appicon.svg" Color="#2E5BFF" />
     <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#1A1A2E" BaseSize="128,128" />
     <MauiImage Include="Resources\Images\*" />
     <MauiImage Update="Resources\Images\dotnet_bot.png" Resize="True" BaseSize="300,185" />
@@ -36,11 +109,21 @@
     <MauiAsset Include="Data\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 
+  <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android' And '$(Configuration)' == 'Release'">
+    <ProguardConfiguration Include="proguard.cfg" />
+    <TrimmerRootDescriptor Include="TrimmerRoots.xml" />
+  </ItemGroup>
+
   <ItemGroup>
-    <PackageReference Include="CommunityToolkit.Maui" Version="9.1.0" />
-    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.3.2" />
-    <PackageReference Include="Microsoft.Maui.Controls" Version="8.0.100" />
-    <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="8.0.1" />
+    <ProjectReference Include="..\ClassicSudoku.Core\ClassicSudoku.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Maui" Version="18.0.0" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="Microsoft.Maui.Controls" Version="11.0.20" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="11.0.1" />
+    <PackageReference Include="Plugin.AdMob" Version="11.0.0" />
     <PackageReference Include="sqlite-net-pcl" Version="1.9.172" />
     <PackageReference Include="SQLitePCLRaw.bundle_green" Version="2.1.8" />
   </ItemGroup>

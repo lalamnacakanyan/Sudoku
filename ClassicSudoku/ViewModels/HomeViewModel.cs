@@ -1,4 +1,6 @@
+using ClassicSudoku.Core.Ads;
 using ClassicSudoku.Core.Enums;
+using ClassicSudoku.Services.Ads;
 using ClassicSudoku.Services.Interfaces;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -9,6 +11,7 @@ public partial class HomeViewModel : Base.BaseViewModel
 {
     private readonly IGameService _gameService;
     private readonly IStatsService _statsService;
+    private readonly IAdService _ads;
 
     [ObservableProperty] private int totalScore;
     [ObservableProperty] private int totalGamesWon;
@@ -19,9 +22,11 @@ public partial class HomeViewModel : Base.BaseViewModel
     [ObservableProperty] private bool hasSavedGame;
     [ObservableProperty] private string savedGameInfo = string.Empty;
     [ObservableProperty] private bool isNavigating;
+    [ObservableProperty] private bool showAdChoices;
 
-    public HomeViewModel(IGameService gameService, IStatsService statsService)
+    public HomeViewModel(IGameService gameService, IStatsService statsService, IAdService ads)
     {
+        _ads = ads;
         _gameService = gameService;
         _statsService = statsService;
     }
@@ -32,6 +37,7 @@ public partial class HomeViewModel : Base.BaseViewModel
         IsNavigating = false;  // Show buttons when returning to home
         await LoadStatsAsync();
         UpdateSavedGameState();
+        ShowAdChoices = _ads.IsPrivacyOptionsRequired;
     }
 
     private async Task LoadStatsAsync()
@@ -72,6 +78,16 @@ public partial class HomeViewModel : Base.BaseViewModel
             SavedGameInfo = string.Empty;
         }
     }
+
+    [RelayCommand]
+    private Task OpenPrivacy() => AppLinks.OpenAsync(AppLinks.PrivacyPolicy);
+
+    [RelayCommand]
+    private Task OpenTerms() => AppLinks.OpenAsync(AppLinks.TermsOfUse);
+
+    /// <summary>UMP "privacy options" entry point; only shown where consent regulations require it.</summary>
+    [RelayCommand]
+    private Task OpenAdChoices() => _ads.ShowPrivacyOptionsAsync();
 
     [RelayCommand]
     private Task NewGame() => Shell.Current.GoToAsync("difficulty", animate: false);

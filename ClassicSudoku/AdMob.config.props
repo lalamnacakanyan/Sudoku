@@ -1,0 +1,26 @@
+<Project>
+  <!--
+    ============================================================================================
+    ADMOB CONFIGURATION  -  the ONLY place where real AdMob IDs go.
+    ============================================================================================
+    * Debug builds IGNORE these values and always use Google's official test IDs.
+    * Release builds use the values below. The build FAILS while a value still contains "REPLACE_ME"
+      (override only for local experiments: dotnet build -c Release -p:AllowPlaceholderAdIds=true).
+    * Do NOT put real IDs anywhere else in the code. These are public identifiers (not secrets),
+      but keep them in this single file.
+
+    Where to find them: AdMob console (https://admob.google.com)
+      App ID           : Apps > (your app) > App settings        format  ca-app-pub-XXXXXXXXXXXXXXXX~YYYYYYYYYY
+      Ad unit IDs      : Apps > (your app) > Ad units            format  ca-app-pub-XXXXXXXXXXXXXXXX/YYYYYYYYYY
+  -->
+  <PropertyGroup>
+    <AdMobAppId>ca-app-pub-REPLACE_ME~REPLACE_ME</AdMobAppId>
+    <AdMobBannerUnitId>ca-app-pub-REPLACE_ME/REPLACE_ME</AdMobBannerUnitId>
+    <AdMobInterstitialUnitId>ca-app-pub-REPLACE_ME/REPLACE_ME</AdMobInterstitialUnitId>
+    <AdMobRewardedUnitId>ca-app-pub-REPLACE_ME/REPLACE_ME</AdMobRewardedUnitId>
+
+    <!-- Public URLs of the hosted legal pages (see ../legal/). Shown in the app and required in Play Console. -->
+    <PrivacyPolicyUrl>https://REPLACE_ME/classic-sudoku/privacy.html</PrivacyPolicyUrl>
+    <TermsOfUseUrl>https://REPLACE_ME/classic-sudoku/terms.html</TermsOfUseUrl>
+  </PropertyGroup>
+</Project>

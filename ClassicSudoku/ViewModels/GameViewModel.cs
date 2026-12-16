@@ -1,5 +1,7 @@
 using ClassicSudoku.Core.Enums;
 using ClassicSudoku.Core.Models;
+using ClassicSudoku.Core.Ads;
+using ClassicSudoku.Core.Hints;
 using ClassicSudoku.Core.Constants;
 using ClassicSudoku.Services.Interfaces;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -12,6 +14,10 @@ namespace ClassicSudoku.ViewModels;
 public partial class GameViewModel : Base.BaseViewModel, IQueryAttributable
 {
     private readonly IGameService _gameService;
+    private readonly IAdService _ads;
+    private readonly HintCoordinator _hints;
+    private readonly AdFrequencyPolicy _frequency;
+    private readonly IAdEntitlement _entitlement;
     private GameSession? _boundSession;
     private Difficulty? _requestedDifficulty;
 
@@ -52,7 +58,20 @@ public partial class GameViewModel : Base.BaseViewModel, IQueryAttributable
     private string winSummary = string.Empty;
 
     [ObservableProperty]
-    private int hintRemaining = GameConstants.MaxHints;
+    private int hintRemaining = GameConstants.MaxHintsPerGame;
+
+    [ObservableProperty]
+    private bool canUndo;
+
+    [ObservableProperty]
+    private bool canRedo;
+
+    /// <summary>True while a rewarded/interstitial ad flow is running (load, show, grant).</summary>
+    [ObservableProperty]
+    private bool isAdBusy;
+
+    [ObservableProperty]
+    private string adStatusText = "Loading ad...";
 
     [ObservableProperty]
     private bool showPauseOverlay;
@@ -62,9 +81,15 @@ public partial class GameViewModel : Base.BaseViewModel, IQueryAttributable
 
     public ObservableCollection<NumberPadItem> NumberPadItems { get; } = new();
 
-    public GameViewModel(IGameService gameService)
+    public GameViewModel(IGameService gameService, IAdService ads, HintCoordinator hints,
+        AdFrequencyPolicy frequency, IAdEntitlement entitlement)
     {
         _gameService = gameService;
+        _ads = ads;
+        _hints = hints;
+        _frequency = frequency;
+        _entitlement = entitlement;
+        _gameService.GameFinished += (_, _) => _frequency.RecordGameFinished();
     }
 
     public void ApplyQueryAttributes(IDictionary<string, object> query)
@@ -128,6 +153,8 @@ public partial class GameViewModel : Base.BaseViewModel, IQueryAttributable
         MistakeLimit = session.MistakeLimit;
         GameStatus = session.Status;
         Score = session.Score;
+        CanUndo = session.CanUndo;
+        CanRedo = session.CanRedo;
         IsNoteMode = _gameService.IsNotesMode;
         SelectedNumber = 0;
 
@@ -140,6 +167,14 @@ public partial class GameViewModel : Base.BaseViewModel, IQueryAttributable
                 cellList[index++] = session.Board?.GetCell(row, col) ?? new SudokuCell();
             }
         }
+
+        // A hint earned earlier (e.g. app killed right after the reward) is applied now; keep the next ad warm.
+        if (_gameService.Engine is { } engine && _hints.RecoverPending(engine) > 0)
+        {
+            UpdateHintDisplay();
+        }
+
+        _ads.PreloadRewarded();
 
         // Ensure UI updates are minimal
         MainThread.BeginInvokeOnMainThread(() => {
@@ -180,6 +215,9 @@ public partial class GameViewModel : Base.BaseViewModel, IQueryAttributable
         {
             Score = _gameService.CurrentSession.Score;
         }
+
+        if (e.PropertyName == nameof(GameSession.CanUndo)) CanUndo = _gameService.CurrentSession?.CanUndo ?? false;
+        if (e.PropertyName == nameof(GameSession.CanRedo)) CanRedo = _gameService.CurrentSession?.CanRedo ?? false;
 
         if (e.PropertyName == nameof(GameSession.HintsUsed))
         {
@@ -258,16 +296,120 @@ public partial class GameViewModel : Base.BaseViewModel, IQueryAttributable
         UpdateNumberPad();
     }
 
+    /// <summary>
+    /// Hints exist only as a reward for an optional rewarded ad. Nothing is shown until the player
+    /// taps "Watch ad" in the dialog below.
+    /// </summary>
     [RelayCommand(CanExecute = nameof(CanHint))]
-    private void Hint()
+    private async Task Hint()
     {
-        var hint = _gameService.GetHint();
-        if (hint is null)
+        var engine = _gameService.Engine;
+        if (engine is null || IsAdBusy)
         {
             return;
         }
 
+        if (!engine.CanReceiveHint)
+        {
+            await AlertAsync("No hints available",
+                engine.HintLimitReached
+                    ? $"You have used all {GameConstants.MaxHintsPerGame} hints for this game."
+                    : "There is nothing left to reveal.",
+                "OK");
+            return;
+        }
+
+        var left = GameConstants.MaxHintsPerGame - engine.Session.HintsUsed;
+        var accepted = await AlertAsync("Get a hint",
+            $"Watch a short ad to get a hint.\n\nHints left in this game: {left}",
+            "Watch ad", "Not now");
+        if (!accepted)
+        {
+            return;
+        }
+
+        HintRequestStatus status;
+        IsAdBusy = true;
+        AdStatusText = _ads.IsRewardedReady ? "Starting ad..." : "Loading ad...";
+        UpdatePauseState();
+        try
+        {
+            using (_gameService.BeginAdBreak())
+            {
+                status = await _hints.RequestHintAsync(engine);
+            }
+        }
+        finally
+        {
+            IsAdBusy = false;
+            UpdatePauseState();
+        }
+
         UpdateHintDisplay();
+        UpdateNumberPad();
+
+        switch (status)
+        {
+            case HintRequestStatus.Granted:
+                break;
+            case HintRequestStatus.ClosedEarly:
+                await AlertAsync("No hint this time", "Watch the whole ad to get a hint.", "OK");
+                break;
+            case HintRequestStatus.AdUnavailable:
+                await AlertAsync("Ad not available", "Ad not available, try again in a moment.", "OK");
+                break;
+            case HintRequestStatus.NotAllowed:
+                await AlertAsync("No hint", "A hint could not be added right now.", "OK");
+                break;
+        }
+    }
+
+    private static async Task<bool> AlertAsync(string title, string message, string accept, string? cancel = null)
+    {
+        var page = Shell.Current;
+        if (page is null)
+        {
+            return false;
+        }
+
+        if (cancel is null)
+        {
+            await page.DisplayAlertAsync(title, message, accept);
+            return true;
+        }
+
+        return await page.DisplayAlertAsync(title, message, accept, cancel);
+    }
+
+    /// <summary>Called when the player leaves a finished game: the natural break for an interstitial.</summary>
+    private async Task ShowInterstitialIfDueAsync()
+    {
+        if (!_frequency.ShouldShowInterstitial(_entitlement.AdsRemoved))
+        {
+            return;
+        }
+
+        bool shown;
+        using (_gameService.BeginAdBreak())
+        {
+            shown = await _ads.ShowInterstitialAsync();
+        }
+
+        if (shown)
+        {
+            _frequency.RecordInterstitialShown();
+        }
+    }
+
+    [RelayCommand]
+    private void Redo()
+    {
+        if (GameStatus != GameStatus.InProgress)
+        {
+            return;
+        }
+
+        _gameService.Redo();
         UpdateNumberPad();
     }
 
@@ -310,6 +452,7 @@ public partial class GameViewModel : Base.BaseViewModel, IQueryAttributable
     private async Task WinHome()
     {
         ShowWinDialog = false;
+        await ShowInterstitialIfDueAsync();
         await Shell.Current.GoToAsync("//home");
     }
 
@@ -317,6 +460,7 @@ public partial class GameViewModel : Base.BaseViewModel, IQueryAttributable
     private async Task WinNewGame()
     {
         ShowWinDialog = false;
+        await ShowInterstitialIfDueAsync();
         await Shell.Current.GoToAsync("difficulty");
     }
 
@@ -324,6 +468,7 @@ public partial class GameViewModel : Base.BaseViewModel, IQueryAttributable
     private async Task LoseHome()
     {
         ShowLoseDialog = false;
+        await ShowInterstitialIfDueAsync();
         await Shell.Current.GoToAsync("//home");
     }
 
@@ -331,6 +476,7 @@ public partial class GameViewModel : Base.BaseViewModel, IQueryAttributable
     private async Task LoseNewGame()
     {
         ShowLoseDialog = false;
+        await ShowInterstitialIfDueAsync();
         await Shell.Current.GoToAsync("difficulty");
     }
 
@@ -339,6 +485,7 @@ public partial class GameViewModel : Base.BaseViewModel, IQueryAttributable
     {
         var difficulty = _gameService.CurrentSession?.Difficulty;
         ShowLoseDialog = false;
+        await ShowInterstitialIfDueAsync();
 
         if (difficulty is null)
         {
@@ -355,14 +502,14 @@ public partial class GameViewModel : Base.BaseViewModel, IQueryAttributable
         MistakeCount = _gameService.CurrentSession?.MistakeCount ?? 0;
     }
 
-    partial void OnHintRemainingChanged(int value)
+    partial void OnIsAdBusyChanged(bool value)
     {
         HintCommand.NotifyCanExecuteChanged();
     }
 
     private bool CanHint()
     {
-        return HintRemaining > 0 && GameStatus == GameStatus.InProgress;
+        return !IsAdBusy && GameStatus == GameStatus.InProgress;
     }
 
     private bool CanTogglePause()
@@ -373,7 +520,7 @@ public partial class GameViewModel : Base.BaseViewModel, IQueryAttributable
     private void UpdateHintDisplay()
     {
         var used = _gameService.CurrentSession?.HintsUsed ?? 0;
-        HintRemaining = Math.Max(0, GameConstants.MaxHints - used);
+        HintRemaining = Math.Max(0, GameConstants.MaxHintsPerGame - used);
     }
 
     private void UpdateNumberPad()
@@ -442,7 +589,8 @@ public partial class GameViewModel : Base.BaseViewModel, IQueryAttributable
 
     private void UpdatePauseState()
     {
-        ShowPauseOverlay = GameStatus == GameStatus.Paused;
+        // During an ad break the game is paused internally but the "Paused" card must not flash.
+        ShowPauseOverlay = GameStatus == GameStatus.Paused && !IsAdBusy;
         PauseButtonText = GameStatus == GameStatus.Paused ? "Resume" : "Pause";
     }
 

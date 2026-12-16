@@ -172,6 +172,21 @@
                        TextColor="{DynamicResource PrimaryActionFg}" HorizontalOptions="Center" Padding="0,18"
                        CharacterSpacing="0.3" />
             </Border>
+            <HorizontalStackLayout HorizontalOptions="Center" Spacing="18" Margin="0,2,0,0">
+                <Label Text="Privacy Policy" FontSize="12" TextColor="{DynamicResource TertiaryText}"
+                       Padding="6,12" SemanticProperties.Description="Open the privacy policy">
+                    <Label.GestureRecognizers><TapGestureRecognizer Command="{Binding OpenPrivacyCommand}" /></Label.GestureRecognizers>
+                </Label>
+                <Label Text="Terms" FontSize="12" TextColor="{DynamicResource TertiaryText}"
+                       Padding="6,12" SemanticProperties.Description="Open the terms of use">
+                    <Label.GestureRecognizers><TapGestureRecognizer Command="{Binding OpenTermsCommand}" /></Label.GestureRecognizers>
+                </Label>
+                <Label Text="Ad choices" FontSize="12" TextColor="{DynamicResource TertiaryText}"
+                       Padding="6,12" IsVisible="{Binding ShowAdChoices}"
+                       SemanticProperties.Description="Review your advertising privacy choices">
+                    <Label.GestureRecognizers><TapGestureRecognizer Command="{Binding OpenAdChoicesCommand}" /></Label.GestureRecognizers>
+                </Label>
+            </HorizontalStackLayout>
         </VerticalStackLayout>
     </Grid>
 </ContentPage>
