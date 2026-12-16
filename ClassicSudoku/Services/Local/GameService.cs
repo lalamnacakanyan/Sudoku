@@ -12,7 +12,7 @@ namespace ClassicSudoku.Services.Local;
 /// MAUI shell around <see cref="GameEngine"/>: owns the UI timer, saves/restores the game on this
 /// device, records results and handles app lifecycle. All rules live in the core library.
 /// </summary>
-public partial class GameService : ObservableObject, IGameService
+public class GameService : ObservableObject, IGameService
 {
     private static readonly TimeSpan SaveDebounce = TimeSpan.FromMilliseconds(400);
     private const int PeriodicSaveSeconds = 15;
@@ -32,8 +32,20 @@ public partial class GameService : ObservableObject, IGameService
     private int _adBreaks;
     private bool _wasRunningBeforeAdBreak;
 
-    [ObservableProperty] private GameSession? currentSession;
-    [ObservableProperty] private SudokuCell? selectedCell;
+    private GameSession? _currentSession;
+    private SudokuCell? _selectedCell;
+
+    public GameSession? CurrentSession
+    {
+        get => _currentSession;
+        private set => SetProperty(ref _currentSession, value);
+    }
+
+    public SudokuCell? SelectedCell
+    {
+        get => _selectedCell;
+        private set => SetProperty(ref _selectedCell, value);
+    }
 
     public GameEngine? Engine { get; private set; }
     public bool IsNotesMode => Engine?.IsNotesMode ?? false;

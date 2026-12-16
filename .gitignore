@@ -10,3 +10,4 @@ obj/
 .claude/
 **/ads.config.local.json
 TestResults/
+local.props
