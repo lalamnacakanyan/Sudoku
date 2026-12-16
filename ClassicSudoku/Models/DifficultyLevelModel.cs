@@ -12,8 +12,16 @@ public partial class DifficultyLevelModel : ObservableObject
     [ObservableProperty] private string iconBgColor = "#1A3050";
     [ObservableProperty] private string badgeBgColor = "#152030";
     [ObservableProperty] private string iconSource = string.Empty;
-    [NotifyPropertyChangedFor(nameof(HasBadge))]
-    [ObservableProperty] private string badge = string.Empty;
+    private string _badge = string.Empty;
+
+    public string Badge
+    {
+        get => _badge;
+        set
+        {
+            if (SetProperty(ref _badge, value)) OnPropertyChanged(nameof(HasBadge));
+        }
+    }
     [ObservableProperty] private Difficulty? difficulty;
     [ObservableProperty] private int bestScore;
     [ObservableProperty] private int maxScore;
