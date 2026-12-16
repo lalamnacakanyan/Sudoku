@@ -289,7 +289,8 @@ public class DifficultyViewModel : Base.BaseViewModel
 
     private static int CalculateMaxScore(Difficulty difficulty)
     {
-        var given        = GameConstants.GivenCellsByDifficulty[difficulty];
+        var range        = GameConstants.GivenCellRangeByDifficulty[difficulty];
+        var given        = (range.Min + range.Max) / 2; // typical number of givens for the level
         var fillable     = Math.Max(0, 81 - given);
         var scorePerCell = GameConstants.ScorePerCorrectCellByDifficulty[difficulty];
         return fillable * scorePerCell;
