@@ -8,7 +8,7 @@ using System.Collections.ObjectModel;
 
 namespace ClassicSudoku.ViewModels;
 
-public partial class DifficultyViewModel : Base.BaseViewModel
+public class DifficultyViewModel : Base.BaseViewModel
 {
     private readonly IStatsService _statsService;
     private const int ExtremeUnlockWins = 1;
@@ -18,11 +18,26 @@ public partial class DifficultyViewModel : Base.BaseViewModel
     // Levels are built once. Theme changes only patch colors — no re-allocation.
     private List<DifficultyLevelModel>? _allModels;
 
-    [ObservableProperty]
-    private ObservableCollection<DifficultyLevelModel> availableLevels = new();
+    private ObservableCollection<DifficultyLevelModel> _availableLevels = new();
 
-    [ObservableProperty]
-    private ObservableCollection<DifficultyLevelModel> lockedLevels = new();
+    public ObservableCollection<DifficultyLevelModel> AvailableLevels
+    {
+        get => _availableLevels;
+        set => SetProperty(ref _availableLevels, value);
+    }
+
+    private ObservableCollection<DifficultyLevelModel> _lockedLevels = new();
+
+    public ObservableCollection<DifficultyLevelModel> LockedLevels
+    {
+        get => _lockedLevels;
+        set => SetProperty(ref _lockedLevels, value);
+    }
+
+    private AsyncRelayCommand<DifficultyLevelModel?>? _selectLevelCommand;
+    private AsyncRelayCommand? _goBackCommand;
+    public IAsyncRelayCommand<DifficultyLevelModel?> SelectLevelCommand => _selectLevelCommand ??= new AsyncRelayCommand<DifficultyLevelModel?>(SelectLevel);
+    public IAsyncRelayCommand GoBackCommand => _goBackCommand ??= new AsyncRelayCommand(GoBack);
 
     public DifficultyViewModel(IStatsService statsService)
     {
@@ -293,7 +308,6 @@ public partial class DifficultyViewModel : Base.BaseViewModel
 
     // ── Commands ─────────────────────────────────────────────────────────────
 
-    [RelayCommand]
     private async Task SelectLevel(DifficultyLevelModel? level)
     {
         if (level is null || level.IsLocked)
@@ -303,6 +317,5 @@ public partial class DifficultyViewModel : Base.BaseViewModel
         await Shell.Current.GoToAsync($"{nameof(Views.GamePage)}?difficulty={name}");
     }
 
-    [RelayCommand]
     private Task GoBack() => Shell.Current.GoToAsync("..");
 }
