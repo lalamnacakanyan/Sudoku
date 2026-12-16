@@ -3,33 +3,53 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace ClassicSudoku.ViewModels.Base;
 
-public partial class BaseViewModel : ObservableObject
+/// <summary>
+/// Shared view-model base. Written with explicit properties (no source generators) so the members that
+/// every page binds to are always visible to the IDE, even before the first successful build.
+/// </summary>
+public class BaseViewModel : ObservableObject
 {
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsNotBusy))]
-    private bool isBusy;
+    private bool _isBusy;
+    private string _title = string.Empty;
+    private bool _isDarkMode = Preferences.Get("app_theme", "dark") == "dark";
+    private RelayCommand? _themeToggleCommand;
 
-    [ObservableProperty]
-    private string title = string.Empty;
+    public bool IsBusy
+    {
+        get => _isBusy;
+        set
+        {
+            if (SetProperty(ref _isBusy, value)) OnPropertyChanged(nameof(IsNotBusy));
+        }
+    }
 
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ThemeIcon))]
-    private bool isDarkMode = Preferences.Get("app_theme", "dark") == "dark";
+    public string Title
+    {
+        get => _title;
+        set => SetProperty(ref _title, value);
+    }
+
+    public bool IsDarkMode
+    {
+        get => _isDarkMode;
+        set
+        {
+            if (!SetProperty(ref _isDarkMode, value)) return;
+            OnPropertyChanged(nameof(ThemeIcon));
+            OnThemeChanged(value);
+        }
+    }
 
     public bool IsNotBusy => !IsBusy;
 
-    public string ThemeIcon => IsDarkMode ? "\u2600" : "\U0001F319";
-
-    partial void OnIsDarkModeChanged(bool value)
-    {
-        OnThemeChanged(value);
-    }
+    public string ThemeIcon => IsDarkMode ? "☀" : "\U0001F319";
 
     protected virtual void OnThemeChanged(bool isDark)
     {
     }
 
-    [RelayCommand]
+    public IRelayCommand ThemeToggleCommand => _themeToggleCommand ??= new RelayCommand(ThemeToggle);
+
     private void ThemeToggle()
     {
         IsDarkMode = !IsDarkMode;
