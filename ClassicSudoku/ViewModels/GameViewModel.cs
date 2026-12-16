@@ -11,7 +11,7 @@ using System.ComponentModel;
 
 namespace ClassicSudoku.ViewModels;
 
-public partial class GameViewModel : Base.BaseViewModel, IQueryAttributable
+public class GameViewModel : Base.BaseViewModel, IQueryAttributable
 {
     private readonly IGameService _gameService;
     private readonly IAdService _ads;
@@ -21,65 +21,168 @@ public partial class GameViewModel : Base.BaseViewModel, IQueryAttributable
     private GameSession? _boundSession;
     private Difficulty? _requestedDifficulty;
 
-    [ObservableProperty]
-    private IReadOnlyList<SudokuCell> cells = Array.Empty<SudokuCell>();
+    private IReadOnlyList<SudokuCell> _cells = Array.Empty<SudokuCell>();
+    public IReadOnlyList<SudokuCell> Cells
+    {
+        get => _cells;
+        set => SetProperty(ref _cells, value);
+    }
 
-    [ObservableProperty]
-    private string timerText = "00:00";
+    private string _timerText = "00:00";
+    public string TimerText
+    {
+        get => _timerText;
+        set => SetProperty(ref _timerText, value);
+    }
 
-    [ObservableProperty]
-    private int mistakeCount;
+    private int _mistakeCount;
+    public int MistakeCount
+    {
+        get => _mistakeCount;
+        set => SetProperty(ref _mistakeCount, value);
+    }
 
-    [ObservableProperty]
-    private int mistakeLimit = 3;
+    private int _mistakeLimit = 3;
+    public int MistakeLimit
+    {
+        get => _mistakeLimit;
+        set => SetProperty(ref _mistakeLimit, value);
+    }
 
-    [ObservableProperty]
-    private string difficultyText = string.Empty;
+    private string _difficultyText = string.Empty;
+    public string DifficultyText
+    {
+        get => _difficultyText;
+        set => SetProperty(ref _difficultyText, value);
+    }
 
-    [ObservableProperty]
-    private int score;
+    private int _score;
+    public int Score
+    {
+        get => _score;
+        set => SetProperty(ref _score, value);
+    }
 
-    [ObservableProperty]
-    private bool isNoteMode;
+    private bool _isNoteMode;
+    public bool IsNoteMode
+    {
+        get => _isNoteMode;
+        set => SetProperty(ref _isNoteMode, value);
+    }
 
-    [ObservableProperty]
-    private int selectedNumber;
+    private int _selectedNumber;
+    public int SelectedNumber
+    {
+        get => _selectedNumber;
+        set => SetProperty(ref _selectedNumber, value);
+    }
 
-    [ObservableProperty]
-    private GameStatus gameStatus;
+    private GameStatus _gameStatus;
+    public GameStatus GameStatus
+    {
+        get => _gameStatus;
+        set => SetProperty(ref _gameStatus, value);
+    }
 
-    [ObservableProperty]
-    private bool showWinDialog;
+    private bool _showWinDialog;
+    public bool ShowWinDialog
+    {
+        get => _showWinDialog;
+        set => SetProperty(ref _showWinDialog, value);
+    }
 
-    [ObservableProperty]
-    private bool showLoseDialog;
+    private bool _showLoseDialog;
+    public bool ShowLoseDialog
+    {
+        get => _showLoseDialog;
+        set => SetProperty(ref _showLoseDialog, value);
+    }
 
-    [ObservableProperty]
-    private string winSummary = string.Empty;
+    private string _winSummary = string.Empty;
+    public string WinSummary
+    {
+        get => _winSummary;
+        set => SetProperty(ref _winSummary, value);
+    }
 
-    [ObservableProperty]
-    private int hintRemaining = GameConstants.MaxHintsPerGame;
+    private int _hintRemaining = GameConstants.MaxHintsPerGame;
+    public int HintRemaining
+    {
+        get => _hintRemaining;
+        set => SetProperty(ref _hintRemaining, value);
+    }
 
-    [ObservableProperty]
-    private bool canUndo;
+    private bool _canUndo;
+    public bool CanUndo
+    {
+        get => _canUndo;
+        set => SetProperty(ref _canUndo, value);
+    }
 
-    [ObservableProperty]
-    private bool canRedo;
+    private bool _canRedo;
+    public bool CanRedo
+    {
+        get => _canRedo;
+        set => SetProperty(ref _canRedo, value);
+    }
 
     /// <summary>True while a rewarded/interstitial ad flow is running (load, show, grant).</summary>
-    [ObservableProperty]
-    private bool isAdBusy;
+    private bool _isAdBusy;
+    public bool IsAdBusy
+    {
+        get => _isAdBusy;
+        set {
+            if (SetProperty(ref _isAdBusy, value))
+            {
+            HintCommand.NotifyCanExecuteChanged();
+            }
+        }
+    }
 
-    [ObservableProperty]
-    private string adStatusText = "Loading ad...";
+    private string _adStatusText = "Loading ad...";
+    public string AdStatusText
+    {
+        get => _adStatusText;
+        set => SetProperty(ref _adStatusText, value);
+    }
 
-    [ObservableProperty]
-    private bool showPauseOverlay;
+    private bool _showPauseOverlay;
+    public bool ShowPauseOverlay
+    {
+        get => _showPauseOverlay;
+        set => SetProperty(ref _showPauseOverlay, value);
+    }
 
-    [ObservableProperty]
-    private string pauseButtonText = "Pause";
+    private string _pauseButtonText = "Pause";
+    public string PauseButtonText
+    {
+        get => _pauseButtonText;
+        set => SetProperty(ref _pauseButtonText, value);
+    }
 
     public ObservableCollection<NumberPadItem> NumberPadItems { get; } = new();
+
+    // ── Commands (explicit, no source generators) ───────────────────────────
+    private RelayCommand<SudokuCell?>? _cellTappedCommand;
+    private RelayCommand<int>? _numberTappedCommand;
+    private RelayCommand? _eraseCommand, _undoCommand, _redoCommand, _toggleNoteModeCommand, _togglePauseCommand;
+    private AsyncRelayCommand? _hintCommand, _backToHomeCommand, _winHomeCommand, _winNewGameCommand,
+        _loseHomeCommand, _loseNewGameCommand, _tryAgainCommand;
+
+    public IRelayCommand<SudokuCell?> CellTappedCommand => _cellTappedCommand ??= new RelayCommand<SudokuCell?>(CellTapped);
+    public IRelayCommand<int> NumberTappedCommand => _numberTappedCommand ??= new RelayCommand<int>(NumberTapped);
+    public IRelayCommand EraseCommand => _eraseCommand ??= new RelayCommand(Erase);
+    public IRelayCommand UndoCommand => _undoCommand ??= new RelayCommand(Undo);
+    public IRelayCommand RedoCommand => _redoCommand ??= new RelayCommand(Redo);
+    public IRelayCommand ToggleNoteModeCommand => _toggleNoteModeCommand ??= new RelayCommand(ToggleNoteMode);
+    public IRelayCommand TogglePauseCommand => _togglePauseCommand ??= new RelayCommand(TogglePause, CanTogglePause);
+    public IAsyncRelayCommand HintCommand => _hintCommand ??= new AsyncRelayCommand(Hint, CanHint);
+    public IAsyncRelayCommand BackToHomeCommand => _backToHomeCommand ??= new AsyncRelayCommand(BackToHome);
+    public IAsyncRelayCommand WinHomeCommand => _winHomeCommand ??= new AsyncRelayCommand(WinHome);
+    public IAsyncRelayCommand WinNewGameCommand => _winNewGameCommand ??= new AsyncRelayCommand(WinNewGame);
+    public IAsyncRelayCommand LoseHomeCommand => _loseHomeCommand ??= new AsyncRelayCommand(LoseHome);
+    public IAsyncRelayCommand LoseNewGameCommand => _loseNewGameCommand ??= new AsyncRelayCommand(LoseNewGame);
+    public IAsyncRelayCommand TryAgainCommand => _tryAgainCommand ??= new AsyncRelayCommand(TryAgain);
 
     public GameViewModel(IGameService gameService, IAdService ads, HintCoordinator hints,
         AdFrequencyPolicy frequency, IAdEntitlement entitlement)
@@ -234,7 +337,6 @@ public partial class GameViewModel : Base.BaseViewModel, IQueryAttributable
         }
     }
 
-    [RelayCommand]
     private void CellTapped(SudokuCell? cell)
     {
         if (cell is null || GameStatus != GameStatus.InProgress)
@@ -247,7 +349,6 @@ public partial class GameViewModel : Base.BaseViewModel, IQueryAttributable
         UpdateNumberPad();
     }
 
-    [RelayCommand]
     private void NumberTapped(int number)
     {
         if (GameStatus != GameStatus.InProgress)
@@ -272,7 +373,6 @@ public partial class GameViewModel : Base.BaseViewModel, IQueryAttributable
         UpdateNumberPad();
     }
 
-    [RelayCommand]
     private void Erase()
     {
         if (GameStatus != GameStatus.InProgress)
@@ -284,7 +384,6 @@ public partial class GameViewModel : Base.BaseViewModel, IQueryAttributable
         UpdateNumberPad();
     }
 
-    [RelayCommand]
     private void Undo()
     {
         if (GameStatus != GameStatus.InProgress)
@@ -300,7 +399,6 @@ public partial class GameViewModel : Base.BaseViewModel, IQueryAttributable
     /// Hints exist only as a reward for an optional rewarded ad. Nothing is shown until the player
     /// taps "Watch ad" in the dialog below.
     /// </summary>
-    [RelayCommand(CanExecute = nameof(CanHint))]
     private async Task Hint()
     {
         var engine = _gameService.Engine;
@@ -401,7 +499,6 @@ public partial class GameViewModel : Base.BaseViewModel, IQueryAttributable
         }
     }
 
-    [RelayCommand]
     private void Redo()
     {
         if (GameStatus != GameStatus.InProgress)
@@ -413,7 +510,6 @@ public partial class GameViewModel : Base.BaseViewModel, IQueryAttributable
         UpdateNumberPad();
     }
 
-    [RelayCommand]
     private void ToggleNoteMode()
     {
         if (GameStatus != GameStatus.InProgress)
@@ -425,7 +521,6 @@ public partial class GameViewModel : Base.BaseViewModel, IQueryAttributable
         _gameService.ToggleNotesMode(IsNoteMode);
     }
 
-    [RelayCommand(CanExecute = nameof(CanTogglePause))]
     private void TogglePause()
     {
         if (GameStatus == GameStatus.InProgress)
@@ -440,7 +535,6 @@ public partial class GameViewModel : Base.BaseViewModel, IQueryAttributable
         UpdatePauseState();
     }
 
-    [RelayCommand]
     private async Task BackToHome()
     {
         _gameService.PauseGame();
@@ -448,7 +542,6 @@ public partial class GameViewModel : Base.BaseViewModel, IQueryAttributable
         await Shell.Current.GoToAsync("//home");
     }
 
-    [RelayCommand]
     private async Task WinHome()
     {
         ShowWinDialog = false;
@@ -456,7 +549,6 @@ public partial class GameViewModel : Base.BaseViewModel, IQueryAttributable
         await Shell.Current.GoToAsync("//home");
     }
 
-    [RelayCommand]
     private async Task WinNewGame()
     {
         ShowWinDialog = false;
@@ -464,7 +556,6 @@ public partial class GameViewModel : Base.BaseViewModel, IQueryAttributable
         await Shell.Current.GoToAsync("difficulty");
     }
 
-    [RelayCommand]
     private async Task LoseHome()
     {
         ShowLoseDialog = false;
@@ -472,7 +563,6 @@ public partial class GameViewModel : Base.BaseViewModel, IQueryAttributable
         await Shell.Current.GoToAsync("//home");
     }
 
-    [RelayCommand]
     private async Task LoseNewGame()
     {
         ShowLoseDialog = false;
@@ -480,7 +570,6 @@ public partial class GameViewModel : Base.BaseViewModel, IQueryAttributable
         await Shell.Current.GoToAsync("difficulty");
     }
 
-    [RelayCommand]
     private async Task TryAgain()
     {
         var difficulty = _gameService.CurrentSession?.Difficulty;
@@ -500,11 +589,6 @@ public partial class GameViewModel : Base.BaseViewModel, IQueryAttributable
     private void UpdateMistakeDisplay()
     {
         MistakeCount = _gameService.CurrentSession?.MistakeCount ?? 0;
-    }
-
-    partial void OnIsAdBusyChanged(bool value)
-    {
-        HintCommand.NotifyCanExecuteChanged();
     }
 
     private bool CanHint()
